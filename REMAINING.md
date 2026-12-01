@@ -10,944 +10,944 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 
 ## Already Rewritten (57)
 
-- [x] `omarchy-audio-input-mute`
-- [x] `omarchy-audio-input-set-default`
-- [x] `omarchy-audio-mv7plus`
-- [x] `omarchy-audio-output-set-default`
-- [x] `omarchy-audio-output-sink`
-- [x] `omarchy-audio-output-switch`
-- [x] `omarchy-audio-output-volume`
-- [x] `omarchy-audio-sink-availability`
-- [x] `omarchy-audio-source-switch`
-- [x] `omarchy-audio-tuning`
-- [x] `omarchy-brightness-display`
-- [x] `omarchy-brightness-display-apple`
-- [x] `omarchy-brightness-display-ddc`
-- [x] `omarchy-brightness-keyboard-mute`
-- [x] `omarchy-cmd-present`
-- [x] `omarchy-crash-watch`
-- [x] `omarchy-display-text-size`
-- [x] `omarchy-drive-automount`
-- [x] `omarchy-drive-unlock`
-- [x] `omarchy-hw-clamshell`
-- [x] `omarchy-hw-display`
-- [x] `omarchy-hw-external-monitors`
-- [x] `omarchy-hw-laptop`
-- [x] `omarchy-hw-laptop-closed`
-- [x] `omarchy-hw-match`
-- [x] `omarchy-hyprland-monitor-clamshell`
-- [x] `omarchy-hyprland-monitor-external-active`
-- [x] `omarchy-hyprland-monitor-focused`
-- [x] `omarchy-hyprland-monitor-focused-apple`
-- [x] `omarchy-hyprland-monitor-identity`
-- [x] `omarchy-hyprland-monitor-internal`
-- [x] `omarchy-hyprland-monitor-internal-mirror`
-- [x] `omarchy-hyprland-monitor-laptop`
-- [x] `omarchy-hyprland-monitor-layout`
-- [x] `omarchy-hyprland-monitor-modeless`
-- [x] `omarchy-hyprland-monitor-persist`
-- [x] `omarchy-hyprland-monitor-resolution`
-- [x] `omarchy-hyprland-monitor-rotate`
-- [x] `omarchy-hyprland-monitor-scaling`
-- [x] `omarchy-hyprland-monitor-watch`
-- [x] `omarchy-hyprland-reload-guard`
-- [x] `omarchy-hyprland-toggle`
-- [x] `omarchy-hyprland-toggle-disabled`
-- [x] `omarchy-hyprland-toggle-enabled`
-- [x] `omarchy-hyprland-workspace-layout-current`
-- [x] `omarchy-hyprland-workspace-layout-toggle` *(custom cycle: scrolling → dwindle → floating)*
-- [x] `omarchy-idle-screensaver` *(shell service)*
-- [x] `omarchy-launch-shell`
-- [x] `omarchy-monitor-state`
-- [x] `omarchy-notification-wait`
-- [x] `omarchy-osd`
-- [x] `omarchy-restart-audio`
-- [x] `omarchy-restart-hyprctl`
-- [x] `omarchy-system-lid-inhibit`
-- [x] `omarchy-system-sleep-lock`
-- [x] `omarchy-system-sleep-monitor`
-- [x] `omarchy-toggle-enabled`
+- [x] [`omarchy-audio-input-mute`](src/omarchy-audio-input-mute.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-input-mute))
+- [x] [`omarchy-audio-input-set-default`](src/omarchy-audio-input-set-default.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-input-set-default))
+- [x] [`omarchy-audio-mv7plus`](src/omarchy-audio-mv7plus.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-mv7plus))
+- [x] [`omarchy-audio-output-set-default`](src/omarchy-audio-output-set-default.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-output-set-default))
+- [x] [`omarchy-audio-output-sink`](src/omarchy-audio-output-sink.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-output-sink))
+- [x] [`omarchy-audio-output-switch`](src/omarchy-audio-output-switch.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-output-switch))
+- [x] [`omarchy-audio-output-volume`](src/omarchy-audio-output-volume.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-output-volume))
+- [x] [`omarchy-audio-sink-availability`](src/omarchy-audio-sink-availability.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-sink-availability))
+- [x] [`omarchy-audio-source-switch`](src/omarchy-audio-source-switch.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-source-switch))
+- [x] [`omarchy-audio-tuning`](src/omarchy-audio-tuning.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-audio-tuning))
+- [x] [`omarchy-brightness-display`](src/omarchy-brightness-display.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-brightness-display))
+- [x] [`omarchy-brightness-display-apple`](src/omarchy-brightness-display-apple.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-brightness-display-apple))
+- [x] [`omarchy-brightness-display-ddc`](src/omarchy-brightness-display-ddc.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-brightness-display-ddc))
+- [x] [`omarchy-brightness-keyboard-mute`](src/omarchy-brightness-keyboard-mute.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-brightness-keyboard-mute))
+- [x] [`omarchy-cmd-present`](src/omarchy-cmd-present.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-cmd-present))
+- [x] [`omarchy-crash-watch`](src/omarchy-crash-watch.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-crash-watch))
+- [x] [`omarchy-display-text-size`](src/omarchy-display-text-size.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-display-text-size))
+- [x] [`omarchy-drive-automount`](src/omarchy-drive-automount.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-drive-automount))
+- [x] [`omarchy-drive-unlock`](src/omarchy-drive-unlock.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-drive-unlock))
+- [x] [`omarchy-hw-clamshell`](src/omarchy-hw-clamshell.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-clamshell))
+- [x] [`omarchy-hw-display`](src/omarchy-hw-display.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-display))
+- [x] [`omarchy-hw-external-monitors`](src/omarchy-hw-external-monitors.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-external-monitors))
+- [x] [`omarchy-hw-laptop`](src/omarchy-hw-laptop.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-laptop))
+- [x] [`omarchy-hw-laptop-closed`](src/omarchy-hw-laptop-closed.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-laptop-closed))
+- [x] [`omarchy-hw-match`](src/omarchy-hw-match.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-match))
+- [x] [`omarchy-hyprland-monitor-clamshell`](src/omarchy-hyprland-monitor-clamshell.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-clamshell))
+- [x] [`omarchy-hyprland-monitor-external-active`](src/omarchy-hyprland-monitor-external-active.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-external-active))
+- [x] [`omarchy-hyprland-monitor-focused`](src/omarchy-hyprland-monitor-focused.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-focused))
+- [x] [`omarchy-hyprland-monitor-focused-apple`](src/omarchy-hyprland-monitor-focused-apple.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-focused-apple))
+- [x] [`omarchy-hyprland-monitor-identity`](src/omarchy-hyprland-monitor-identity.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-identity))
+- [x] [`omarchy-hyprland-monitor-internal`](src/omarchy-hyprland-monitor-internal.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-internal))
+- [x] [`omarchy-hyprland-monitor-internal-mirror`](src/omarchy-hyprland-monitor-internal-mirror.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-internal-mirror))
+- [x] [`omarchy-hyprland-monitor-laptop`](src/omarchy-hyprland-monitor-laptop.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-laptop))
+- [x] [`omarchy-hyprland-monitor-layout`](src/omarchy-hyprland-monitor-layout.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-layout))
+- [x] [`omarchy-hyprland-monitor-modeless`](src/omarchy-hyprland-monitor-modeless.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-modeless))
+- [x] [`omarchy-hyprland-monitor-persist`](src/omarchy-hyprland-monitor-persist.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-persist))
+- [x] [`omarchy-hyprland-monitor-resolution`](src/omarchy-hyprland-monitor-resolution.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-resolution))
+- [x] [`omarchy-hyprland-monitor-rotate`](src/omarchy-hyprland-monitor-rotate.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-rotate))
+- [x] [`omarchy-hyprland-monitor-scaling`](src/omarchy-hyprland-monitor-scaling.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-scaling))
+- [x] [`omarchy-hyprland-monitor-watch`](src/omarchy-hyprland-monitor-watch.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-watch))
+- [x] [`omarchy-hyprland-reload-guard`](src/omarchy-hyprland-reload-guard.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-reload-guard))
+- [x] [`omarchy-hyprland-toggle`](src/omarchy-hyprland-toggle.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-toggle))
+- [x] [`omarchy-hyprland-toggle-disabled`](src/omarchy-hyprland-toggle-disabled.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-toggle-disabled))
+- [x] [`omarchy-hyprland-toggle-enabled`](src/omarchy-hyprland-toggle-enabled.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-toggle-enabled))
+- [x] [`omarchy-hyprland-workspace-layout-current`](src/omarchy-hyprland-workspace-layout-current.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-workspace-layout-current))
+- [x] [`omarchy-hyprland-workspace-layout-toggle`](src/omarchy-hyprland-workspace-layout-toggle.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-workspace-layout-toggle)) *(custom cycle: scrolling → dwindle → floating)*
+- [x] [`omarchy-idle-screensaver`](src/omarchy-idle-screensaver.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/shell/services/screensaver.py)) *(shell service)*
+- [x] [`omarchy-launch-shell`](src/omarchy-launch-shell.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-shell))
+- [x] [`omarchy-monitor-state`](src/omarchy-monitor-state.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-monitor-state))
+- [x] [`omarchy-notification-wait`](src/omarchy-notification-wait.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-notification-wait))
+- [x] [`omarchy-osd`](src/omarchy-osd.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-osd))
+- [x] [`omarchy-restart-audio`](src/omarchy-restart-audio.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-audio))
+- [x] [`omarchy-restart-hyprctl`](src/omarchy-restart-hyprctl.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-hyprctl))
+- [x] [`omarchy-system-lid-inhibit`](src/omarchy-system-lid-inhibit.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-lid-inhibit))
+- [x] [`omarchy-system-sleep-lock`](src/omarchy-system-sleep-lock.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-sleep-lock))
+- [x] [`omarchy-system-sleep-monitor`](src/omarchy-system-sleep-monitor.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-sleep-monitor))
+- [x] [`omarchy-toggle-enabled`](src/omarchy-toggle-enabled.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-enabled))
 
 ## Custom Hyprland Helpers (1, non-upstream `bin`)
 
-- [x] `full-width-toggle` *(scrolling-safe `SUPER + ALT + F` toggle; upstream uses inline `hl.dsp.window.fullscreen` dispatcher)*
+- [x] [`full-width-toggle`](src/full-width-toggle.c) *(scrolling-safe `SUPER + ALT + F` toggle; upstream uses inline `hl.dsp.window.fullscreen` dispatcher)*
 
 ## Not Rewritten Yet (615)
 
 ### `omarchy` (1)
 
-- [ ] `omarchy`
+- [ ] [`omarchy`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy)
 
 ### `omarchy-agent` (51)
 
-- [ ] `omarchy-agent`
-- [ ] `omarchy-agent-account-add`
-- [ ] `omarchy-agent-account-copy`
-- [ ] `omarchy-agent-account-dispatch`
-- [ ] `omarchy-agent-account-exec`
-- [ ] `omarchy-agent-account-home`
-- [ ] `omarchy-agent-account-list`
-- [ ] `omarchy-agent-account-remove`
-- [ ] `omarchy-agent-account-rename`
-- [ ] `omarchy-agent-account-state`
-- [ ] `omarchy-agent-account-threshold`
-- [ ] `omarchy-agent-account-transfer`
-- [ ] `omarchy-agent-account-use`
-- [ ] `omarchy-agent-crash`
-- [ ] `omarchy-agent-instructions`
-- [ ] `omarchy-agent-integrate-herdr`
-- [ ] `omarchy-agent-launcher`
-- [ ] `omarchy-agent-logo`
-- [ ] `omarchy-agent-look-app`
-- [ ] `omarchy-agent-look-page`
-- [ ] `omarchy-agent-look-plugin`
-- [ ] `omarchy-agent-look-theme`
-- [ ] `omarchy-agent-make`
-- [ ] `omarchy-agent-pi-defaults`
-- [ ] `omarchy-agent-prompt`
-- [ ] `omarchy-agent-resume`
-- [ ] `omarchy-agent-skills-link`
-- [ ] `omarchy-agent-usage-agy`
-- [ ] `omarchy-agent-usage-claude`
-- [ ] `omarchy-agent-usage-codex`
-- [ ] `omarchy-agent-usage-copilot`
-- [ ] `omarchy-agent-usage-cursor`
-- [ ] `omarchy-agent-usage-deepseek`
-- [ ] `omarchy-agent-usage-devin`
-- [ ] `omarchy-agent-usage-fireworks`
-- [ ] `omarchy-agent-usage-grok`
-- [ ] `omarchy-agent-usage-grokbot`
-- [ ] `omarchy-agent-usage-hermes`
-- [ ] `omarchy-agent-usage-kimchi`
-- [ ] `omarchy-agent-usage-kimi`
-- [ ] `omarchy-agent-usage-local`
-- [ ] `omarchy-agent-usage-minimax`
-- [ ] `omarchy-agent-usage-muse`
-- [ ] `omarchy-agent-usage-ollama`
-- [ ] `omarchy-agent-usage-opencode`
-- [ ] `omarchy-agent-usage-openrouter`
-- [ ] `omarchy-agent-usage-qwen`
-- [ ] `omarchy-agent-usage-synthetic`
-- [ ] `omarchy-agent-usage-update`
-- [ ] `omarchy-agent-usage-vibe`
-- [ ] `omarchy-agent-usage-zai`
+- [ ] [`omarchy-agent`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent)
+- [ ] [`omarchy-agent-account-add`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-add)
+- [ ] [`omarchy-agent-account-copy`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-copy)
+- [ ] [`omarchy-agent-account-dispatch`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-dispatch)
+- [ ] [`omarchy-agent-account-exec`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-exec)
+- [ ] [`omarchy-agent-account-home`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-home)
+- [ ] [`omarchy-agent-account-list`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-list)
+- [ ] [`omarchy-agent-account-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-remove)
+- [ ] [`omarchy-agent-account-rename`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-rename)
+- [ ] [`omarchy-agent-account-state`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-state)
+- [ ] [`omarchy-agent-account-threshold`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-threshold)
+- [ ] [`omarchy-agent-account-transfer`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-transfer)
+- [ ] [`omarchy-agent-account-use`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-account-use)
+- [ ] [`omarchy-agent-crash`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-crash)
+- [ ] [`omarchy-agent-instructions`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-instructions)
+- [ ] [`omarchy-agent-integrate-herdr`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-integrate-herdr)
+- [ ] [`omarchy-agent-launcher`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-launcher)
+- [ ] [`omarchy-agent-logo`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-logo)
+- [ ] [`omarchy-agent-look-app`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-look-app)
+- [ ] [`omarchy-agent-look-page`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-look-page)
+- [ ] [`omarchy-agent-look-plugin`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-look-plugin)
+- [ ] [`omarchy-agent-look-theme`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-look-theme)
+- [ ] [`omarchy-agent-make`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-make)
+- [ ] [`omarchy-agent-pi-defaults`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-pi-defaults)
+- [ ] [`omarchy-agent-prompt`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-prompt)
+- [ ] [`omarchy-agent-resume`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-resume)
+- [ ] [`omarchy-agent-skills-link`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-skills-link)
+- [ ] [`omarchy-agent-usage-agy`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-agy)
+- [ ] [`omarchy-agent-usage-claude`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-claude)
+- [ ] [`omarchy-agent-usage-codex`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-codex)
+- [ ] [`omarchy-agent-usage-copilot`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-copilot)
+- [ ] [`omarchy-agent-usage-cursor`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-cursor)
+- [ ] [`omarchy-agent-usage-deepseek`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-deepseek)
+- [ ] [`omarchy-agent-usage-devin`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-devin)
+- [ ] [`omarchy-agent-usage-fireworks`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-fireworks)
+- [ ] [`omarchy-agent-usage-grok`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-grok)
+- [ ] [`omarchy-agent-usage-grokbot`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-grokbot)
+- [ ] [`omarchy-agent-usage-hermes`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-hermes)
+- [ ] [`omarchy-agent-usage-kimchi`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-kimchi)
+- [ ] [`omarchy-agent-usage-kimi`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-kimi)
+- [ ] [`omarchy-agent-usage-local`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-local)
+- [ ] [`omarchy-agent-usage-minimax`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-minimax)
+- [ ] [`omarchy-agent-usage-muse`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-muse)
+- [ ] [`omarchy-agent-usage-ollama`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-ollama)
+- [ ] [`omarchy-agent-usage-opencode`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-opencode)
+- [ ] [`omarchy-agent-usage-openrouter`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-openrouter)
+- [ ] [`omarchy-agent-usage-qwen`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-qwen)
+- [ ] [`omarchy-agent-usage-synthetic`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-synthetic)
+- [ ] [`omarchy-agent-usage-update`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-update)
+- [ ] [`omarchy-agent-usage-vibe`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-vibe)
+- [ ] [`omarchy-agent-usage-zai`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-agent-usage-zai)
 
 ### `omarchy-apply` (8)
 
-- [ ] `omarchy-apply-fingerprint-pam`
-- [ ] `omarchy-apply-gpu-memory`
-- [ ] `omarchy-apply-hardware`
-- [ ] `omarchy-apply-high-memory`
-- [ ] `omarchy-apply-lock`
-- [ ] `omarchy-apply-n1x-gpu-memory`
-- [ ] `omarchy-apply-pacman`
-- [ ] `omarchy-apply-system`
+- [ ] [`omarchy-apply-fingerprint-pam`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-apply-fingerprint-pam)
+- [ ] [`omarchy-apply-gpu-memory`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-apply-gpu-memory)
+- [ ] [`omarchy-apply-hardware`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-apply-hardware)
+- [ ] [`omarchy-apply-high-memory`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-apply-high-memory)
+- [ ] [`omarchy-apply-lock`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-apply-lock)
+- [ ] [`omarchy-apply-n1x-gpu-memory`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-apply-n1x-gpu-memory)
+- [ ] [`omarchy-apply-pacman`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-apply-pacman)
+- [ ] [`omarchy-apply-system`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-apply-system)
 
 ### `omarchy-ascii` (1)
 
-- [ ] `omarchy-ascii`
+- [ ] [`omarchy-ascii`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-ascii)
 
 ### `omarchy-bar` (2)
 
-- [ ] `omarchy-bar`
-- [ ] `omarchy-bar-text-color`
+- [ ] [`omarchy-bar`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-bar)
+- [ ] [`omarchy-bar-text-color`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-bar-text-color)
 
 ### `omarchy-battery` (4)
 
-- [ ] `omarchy-battery-limit`
-- [ ] `omarchy-battery-low`
-- [ ] `omarchy-battery-present`
-- [ ] `omarchy-battery-status`
+- [ ] [`omarchy-battery-limit`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-battery-limit)
+- [ ] [`omarchy-battery-low`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-battery-low)
+- [ ] [`omarchy-battery-present`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-battery-present)
+- [ ] [`omarchy-battery-status`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-battery-status)
 
 ### `omarchy-bluetooth` (3)
 
-- [ ] `omarchy-bluetooth`
-- [ ] `omarchy-bluetooth-device`
-- [ ] `omarchy-bluetooth-power`
+- [ ] [`omarchy-bluetooth`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-bluetooth)
+- [ ] [`omarchy-bluetooth-device`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-bluetooth-device)
+- [ ] [`omarchy-bluetooth-power`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-bluetooth-power)
 
 ### `omarchy-boot` (7)
 
-- [ ] `omarchy-boot-backend`
-- [ ] `omarchy-boot-cmdline`
-- [ ] `omarchy-boot-notify`
-- [ ] `omarchy-boot-rebuild`
-- [ ] `omarchy-boot-switch`
-- [ ] `omarchy-boot-sync`
-- [ ] `omarchy-boot-sync-initcpio`
+- [ ] [`omarchy-boot-backend`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-boot-backend)
+- [ ] [`omarchy-boot-cmdline`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-boot-cmdline)
+- [ ] [`omarchy-boot-notify`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-boot-notify)
+- [ ] [`omarchy-boot-rebuild`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-boot-rebuild)
+- [ ] [`omarchy-boot-switch`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-boot-switch)
+- [ ] [`omarchy-boot-sync`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-boot-sync)
+- [ ] [`omarchy-boot-sync-initcpio`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-boot-sync-initcpio)
 
 ### `omarchy-branding` (4)
 
-- [ ] `omarchy-branding-about`
-- [ ] `omarchy-branding-about-animation`
-- [ ] `omarchy-branding-about-cpu`
-- [ ] `omarchy-branding-screensaver`
+- [ ] [`omarchy-branding-about`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-branding-about)
+- [ ] [`omarchy-branding-about-animation`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-branding-about-animation)
+- [ ] [`omarchy-branding-about-cpu`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-branding-about-cpu)
+- [ ] [`omarchy-branding-screensaver`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-branding-screensaver)
 
 ### `omarchy-brightness` (1)
 
-- [ ] `omarchy-brightness-keyboard`
+- [ ] [`omarchy-brightness-keyboard`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-brightness-keyboard)
 
 ### `omarchy-camera` (5)
 
-- [ ] `omarchy-camera`
-- [ ] `omarchy-camera-guard`
-- [ ] `omarchy-camera-relay`
-- [ ] `omarchy-camera-relay-daemon`
-- [ ] `omarchy-camera-tuning`
+- [ ] [`omarchy-camera`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-camera)
+- [ ] [`omarchy-camera-guard`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-camera-guard)
+- [ ] [`omarchy-camera-relay`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-camera-relay)
+- [ ] [`omarchy-camera-relay-daemon`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-camera-relay-daemon)
+- [ ] [`omarchy-camera-tuning`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-camera-tuning)
 
 ### `omarchy-capture` (9)
 
-- [ ] `omarchy-capture-qr`
-- [ ] `omarchy-capture-region`
-- [ ] `omarchy-capture-screenrecording`
-- [ ] `omarchy-capture-screenrecording-process`
-- [ ] `omarchy-capture-screenrecording-with-webcam`
-- [ ] `omarchy-capture-screenshot`
-- [ ] `omarchy-capture-text`
-- [ ] `omarchy-capture-webcam-list`
-- [ ] `omarchy-capture-webcam-resize`
+- [ ] [`omarchy-capture-qr`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-qr)
+- [ ] [`omarchy-capture-region`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-region)
+- [ ] [`omarchy-capture-screenrecording`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-screenrecording)
+- [ ] [`omarchy-capture-screenrecording-process`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-screenrecording-process)
+- [ ] [`omarchy-capture-screenrecording-with-webcam`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-screenrecording-with-webcam)
+- [ ] [`omarchy-capture-screenshot`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-screenshot)
+- [ ] [`omarchy-capture-text`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-text)
+- [ ] [`omarchy-capture-webcam-list`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-webcam-list)
+- [ ] [`omarchy-capture-webcam-resize`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-capture-webcam-resize)
 
 ### `omarchy-channel` (2)
 
-- [ ] `omarchy-channel-current`
-- [ ] `omarchy-channel-set`
+- [ ] [`omarchy-channel-current`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-channel-current)
+- [ ] [`omarchy-channel-set`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-channel-set)
 
 ### `omarchy-chromium` (3)
 
-- [ ] `omarchy-chromium-add-feature`
-- [ ] `omarchy-chromium-copy-url-host`
-- [ ] `omarchy-chromium-ytdlp-host`
+- [ ] [`omarchy-chromium-add-feature`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-chromium-add-feature)
+- [ ] [`omarchy-chromium-copy-url-host`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-chromium-copy-url-host)
+- [ ] [`omarchy-chromium-ytdlp-host`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-chromium-ytdlp-host)
 
 ### `omarchy-clipboard` (3)
 
-- [ ] `omarchy-clipboard-open`
-- [ ] `omarchy-clipboard-paste-file`
-- [ ] `omarchy-clipboard-paste-text`
+- [ ] [`omarchy-clipboard-open`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-clipboard-open)
+- [ ] [`omarchy-clipboard-paste-file`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-clipboard-paste-file)
+- [ ] [`omarchy-clipboard-paste-text`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-clipboard-paste-text)
 
 ### `omarchy-cmd` (5)
 
-- [ ] `omarchy-cmd-browser-handoff`
-- [ ] `omarchy-cmd-default-browser`
-- [ ] `omarchy-cmd-editor-mimetypes`
-- [ ] `omarchy-cmd-missing`
-- [ ] `omarchy-cmd-terminal-cwd`
+- [ ] [`omarchy-cmd-browser-handoff`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-cmd-browser-handoff)
+- [ ] [`omarchy-cmd-default-browser`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-cmd-default-browser)
+- [ ] [`omarchy-cmd-editor-mimetypes`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-cmd-editor-mimetypes)
+- [ ] [`omarchy-cmd-missing`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-cmd-missing)
+- [ ] [`omarchy-cmd-terminal-cwd`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-cmd-terminal-cwd)
 
 ### `omarchy-crash` (1)
 
-- [ ] `omarchy-crash-mute`
+- [ ] [`omarchy-crash-mute`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-crash-mute)
 
 ### `omarchy-default` (7)
 
-- [ ] `omarchy-default-agent`
-- [ ] `omarchy-default-browser`
-- [ ] `omarchy-default-browser-offer-chrome`
-- [ ] `omarchy-default-browser-switch-to-chrome`
-- [ ] `omarchy-default-dictation`
-- [ ] `omarchy-default-editor`
-- [ ] `omarchy-default-terminal`
+- [ ] [`omarchy-default-agent`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-default-agent)
+- [ ] [`omarchy-default-browser`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-default-browser)
+- [ ] [`omarchy-default-browser-offer-chrome`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-default-browser-offer-chrome)
+- [ ] [`omarchy-default-browser-switch-to-chrome`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-default-browser-switch-to-chrome)
+- [ ] [`omarchy-default-dictation`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-default-dictation)
+- [ ] [`omarchy-default-editor`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-default-editor)
+- [ ] [`omarchy-default-terminal`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-default-terminal)
 
 ### `omarchy-dev` (13)
 
-- [ ] `omarchy-dev-add-migration`
-- [ ] `omarchy-dev-benchmark-cli`
-- [ ] `omarchy-dev-benchmark-theme-switcher`
-- [ ] `omarchy-dev-font`
-- [ ] `omarchy-dev-install-ydoo`
-- [ ] `omarchy-dev-link`
-- [ ] `omarchy-dev-notification-demo`
-- [ ] `omarchy-dev-pack-chrome-extensions`
-- [ ] `omarchy-dev-pkg-test`
-- [ ] `omarchy-dev-status`
-- [ ] `omarchy-dev-theme-preview`
-- [ ] `omarchy-dev-ui-preview`
-- [ ] `omarchy-dev-unlink`
+- [ ] [`omarchy-dev-add-migration`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-add-migration)
+- [ ] [`omarchy-dev-benchmark-cli`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-benchmark-cli)
+- [ ] [`omarchy-dev-benchmark-theme-switcher`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-benchmark-theme-switcher)
+- [ ] [`omarchy-dev-font`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-font)
+- [ ] [`omarchy-dev-install-ydoo`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-install-ydoo)
+- [ ] [`omarchy-dev-link`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-link)
+- [ ] [`omarchy-dev-notification-demo`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-notification-demo)
+- [ ] [`omarchy-dev-pack-chrome-extensions`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-pack-chrome-extensions)
+- [ ] [`omarchy-dev-pkg-test`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-pkg-test)
+- [ ] [`omarchy-dev-status`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-status)
+- [ ] [`omarchy-dev-theme-preview`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-theme-preview)
+- [ ] [`omarchy-dev-ui-preview`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-ui-preview)
+- [ ] [`omarchy-dev-unlink`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dev-unlink)
 
 ### `omarchy-device` (4)
 
-- [ ] `omarchy-device-gpu-hybrid`
-- [ ] `omarchy-device-keyboard-toprow`
-- [ ] `omarchy-device-touchpad`
-- [ ] `omarchy-device-touchscreen`
+- [ ] [`omarchy-device-gpu-hybrid`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-device-gpu-hybrid)
+- [ ] [`omarchy-device-keyboard-toprow`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-device-keyboard-toprow)
+- [ ] [`omarchy-device-touchpad`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-device-touchpad)
+- [ ] [`omarchy-device-touchscreen`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-device-touchscreen)
 
 ### `omarchy-dictation` (5)
 
-- [ ] `omarchy-dictation`
-- [ ] `omarchy-dictation-hex`
-- [ ] `omarchy-dictation-superwhisper`
-- [ ] `omarchy-dictation-use`
-- [ ] `omarchy-dictation-voxtype`
+- [ ] [`omarchy-dictation`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dictation)
+- [ ] [`omarchy-dictation-hex`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dictation-hex)
+- [ ] [`omarchy-dictation-superwhisper`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dictation-superwhisper)
+- [ ] [`omarchy-dictation-use`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dictation-use)
+- [ ] [`omarchy-dictation-voxtype`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dictation-voxtype)
 
 ### `omarchy-disk` (1)
 
-- [ ] `omarchy-disk-speedtest`
+- [ ] [`omarchy-disk-speedtest`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-disk-speedtest)
 
 ### `omarchy-dns` (1)
 
-- [ ] `omarchy-dns`
+- [ ] [`omarchy-dns`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dns)
 
 ### `omarchy-dock` (1)
 
-- [ ] `omarchy-dock`
+- [ ] [`omarchy-dock`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-dock)
 
 ### `omarchy-done` (1)
 
-- [ ] `omarchy-done`
+- [ ] [`omarchy-done`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-done)
 
 ### `omarchy-drive` (3)
 
-- [ ] `omarchy-drive-info`
-- [ ] `omarchy-drive-password`
-- [ ] `omarchy-drive-select`
+- [ ] [`omarchy-drive-info`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-drive-info)
+- [ ] [`omarchy-drive-password`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-drive-password)
+- [ ] [`omarchy-drive-select`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-drive-select)
 
 ### `omarchy-file` (1)
 
-- [ ] `omarchy-file-select`
+- [ ] [`omarchy-file-select`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-file-select)
 
 ### `omarchy-font` (4)
 
-- [ ] `omarchy-font-cjk`
-- [ ] `omarchy-font-current`
-- [ ] `omarchy-font-list`
-- [ ] `omarchy-font-set`
+- [ ] [`omarchy-font-cjk`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-font-cjk)
+- [ ] [`omarchy-font-current`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-font-current)
+- [ ] [`omarchy-font-list`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-font-list)
+- [ ] [`omarchy-font-set`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-font-set)
 
 ### `omarchy-games` (7)
 
-- [ ] `omarchy-games-retro-cores`
-- [ ] `omarchy-games-retro-install`
-- [ ] `omarchy-games-vibes-copy`
-- [ ] `omarchy-games-vibes-install`
-- [ ] `omarchy-games-vibes-launch`
-- [ ] `omarchy-games-vibes-remove`
-- [ ] `omarchy-games-vibes-update`
+- [ ] [`omarchy-games-retro-cores`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-games-retro-cores)
+- [ ] [`omarchy-games-retro-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-games-retro-install)
+- [ ] [`omarchy-games-vibes-copy`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-games-vibes-copy)
+- [ ] [`omarchy-games-vibes-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-games-vibes-install)
+- [ ] [`omarchy-games-vibes-launch`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-games-vibes-launch)
+- [ ] [`omarchy-games-vibes-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-games-vibes-remove)
+- [ ] [`omarchy-games-vibes-update`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-games-vibes-update)
 
 ### `omarchy-git` (1)
 
-- [ ] `omarchy-git-url-check`
+- [ ] [`omarchy-git-url-check`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-git-url-check)
 
 ### `omarchy-hibernation` (4)
 
-- [ ] `omarchy-hibernation-available`
-- [ ] `omarchy-hibernation-encrypted`
-- [ ] `omarchy-hibernation-remove`
-- [ ] `omarchy-hibernation-setup`
+- [ ] [`omarchy-hibernation-available`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hibernation-available)
+- [ ] [`omarchy-hibernation-encrypted`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hibernation-encrypted)
+- [ ] [`omarchy-hibernation-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hibernation-remove)
+- [ ] [`omarchy-hibernation-setup`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hibernation-setup)
 
 ### `omarchy-hook` (2)
 
-- [ ] `omarchy-hook`
-- [ ] `omarchy-hook-install`
+- [ ] [`omarchy-hook`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hook)
+- [ ] [`omarchy-hook-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hook-install)
 
 ### `omarchy-hw` (39)
 
-- [ ] `omarchy-hw-aarch64`
-- [ ] `omarchy-hw-aarch64-apple`
-- [ ] `omarchy-hw-aarch64-gb10`
-- [ ] `omarchy-hw-aarch64-n1x`
-- [ ] `omarchy-hw-aarch64-qualcomm`
-- [ ] `omarchy-hw-apple-silicon`
-- [ ] `omarchy-hw-asus-expertbook-b9406`
-- [ ] `omarchy-hw-asus-rog`
-- [ ] `omarchy-hw-asus-zenbook-ux5406aa`
-- [ ] `omarchy-hw-dell-xps-haptic-touchpad`
-- [ ] `omarchy-hw-dell-xps-oled`
-- [ ] `omarchy-hw-elgato-camlink-4k`
-- [ ] `omarchy-hw-facetimehd`
-- [ ] `omarchy-hw-fingerprint`
-- [ ] `omarchy-hw-framework16`
-- [ ] `omarchy-hw-hybrid-gpu`
-- [ ] `omarchy-hw-intel`
-- [ ] `omarchy-hw-intel-ptl`
-- [ ] `omarchy-hw-intel-sof`
-- [ ] `omarchy-hw-match-device-tree`
-- [ ] `omarchy-hw-n1x`
-- [ ] `omarchy-hw-nvidia`
-- [ ] `omarchy-hw-nvidia-display`
-- [ ] `omarchy-hw-nvidia-gsp`
-- [ ] `omarchy-hw-nvidia-without-gsp`
-- [ ] `omarchy-hw-pci`
-- [ ] `omarchy-hw-platform`
-- [ ] `omarchy-hw-razer`
-- [ ] `omarchy-hw-recover-internal-monitor`
-- [ ] `omarchy-hw-software-rendering`
-- [ ] `omarchy-hw-surface`
-- [ ] `omarchy-hw-touchpad`
-- [ ] `omarchy-hw-touchscreen`
-- [ ] `omarchy-hw-vm`
-- [ ] `omarchy-hw-vulkan`
-- [ ] `omarchy-hw-wait-camera-access`
-- [ ] `omarchy-hw-wait-soundwire`
-- [ ] `omarchy-hw-webcam`
-- [ ] `omarchy-hw-x86`
+- [ ] [`omarchy-hw-aarch64`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-aarch64)
+- [ ] [`omarchy-hw-aarch64-apple`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-aarch64-apple)
+- [ ] [`omarchy-hw-aarch64-gb10`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-aarch64-gb10)
+- [ ] [`omarchy-hw-aarch64-n1x`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-aarch64-n1x)
+- [ ] [`omarchy-hw-aarch64-qualcomm`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-aarch64-qualcomm)
+- [ ] [`omarchy-hw-apple-silicon`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-apple-silicon)
+- [ ] [`omarchy-hw-asus-expertbook-b9406`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-asus-expertbook-b9406)
+- [ ] [`omarchy-hw-asus-rog`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-asus-rog)
+- [ ] [`omarchy-hw-asus-zenbook-ux5406aa`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-asus-zenbook-ux5406aa)
+- [ ] [`omarchy-hw-dell-xps-haptic-touchpad`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-dell-xps-haptic-touchpad)
+- [ ] [`omarchy-hw-dell-xps-oled`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-dell-xps-oled)
+- [ ] [`omarchy-hw-elgato-camlink-4k`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-elgato-camlink-4k)
+- [ ] [`omarchy-hw-facetimehd`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-facetimehd)
+- [ ] [`omarchy-hw-fingerprint`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-fingerprint)
+- [ ] [`omarchy-hw-framework16`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-framework16)
+- [ ] [`omarchy-hw-hybrid-gpu`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-hybrid-gpu)
+- [ ] [`omarchy-hw-intel`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-intel)
+- [ ] [`omarchy-hw-intel-ptl`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-intel-ptl)
+- [ ] [`omarchy-hw-intel-sof`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-intel-sof)
+- [ ] [`omarchy-hw-match-device-tree`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-match-device-tree)
+- [ ] [`omarchy-hw-n1x`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-n1x)
+- [ ] [`omarchy-hw-nvidia`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-nvidia)
+- [ ] [`omarchy-hw-nvidia-display`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-nvidia-display)
+- [ ] [`omarchy-hw-nvidia-gsp`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-nvidia-gsp)
+- [ ] [`omarchy-hw-nvidia-without-gsp`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-nvidia-without-gsp)
+- [ ] [`omarchy-hw-pci`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-pci)
+- [ ] [`omarchy-hw-platform`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-platform)
+- [ ] [`omarchy-hw-razer`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-razer)
+- [ ] [`omarchy-hw-recover-internal-monitor`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-recover-internal-monitor)
+- [ ] [`omarchy-hw-software-rendering`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-software-rendering)
+- [ ] [`omarchy-hw-surface`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-surface)
+- [ ] [`omarchy-hw-touchpad`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-touchpad)
+- [ ] [`omarchy-hw-touchscreen`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-touchscreen)
+- [ ] [`omarchy-hw-vm`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-vm)
+- [ ] [`omarchy-hw-vulkan`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-vulkan)
+- [ ] [`omarchy-hw-wait-camera-access`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-wait-camera-access)
+- [ ] [`omarchy-hw-wait-soundwire`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-wait-soundwire)
+- [ ] [`omarchy-hw-webcam`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-webcam)
+- [ ] [`omarchy-hw-x86`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hw-x86)
 
 ### `omarchy-hyprland` (20)
 
-- [ ] `omarchy-hyprland-animations-off`
-- [ ] `omarchy-hyprland-corners`
-- [ ] `omarchy-hyprland-focus-app`
-- [ ] `omarchy-hyprland-monitor-config-upgrade`
-- [ ] `omarchy-hyprland-session-lock-stranded`
-- [ ] `omarchy-hyprland-session-locked`
-- [ ] `omarchy-hyprland-software-rendering`
-- [ ] `omarchy-hyprland-window-close-all`
-- [ ] `omarchy-hyprland-window-gaps-toggle`
-- [ ] `omarchy-hyprland-window-minimize`
-- [ ] `omarchy-hyprland-window-pop`
-- [ ] `omarchy-hyprland-window-single-square-aspect-toggle`
-- [ ] `omarchy-hyprland-window-tile`
-- [ ] `omarchy-hyprland-window-tiled-fullscreen-toggle`
-- [ ] `omarchy-hyprland-window-transparency`
-- [ ] `omarchy-hyprland-window-transparency-toggle`
-- [ ] `omarchy-hyprland-window-width`
-- [x] `omarchy-hyprland-workspace-layout-current`
-- [ ] `omarchy-hyprland-workspace-layout-default`
-- [x] `omarchy-hyprland-workspace-layout-toggle`
+- [ ] [`omarchy-hyprland-animations-off`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-animations-off)
+- [ ] [`omarchy-hyprland-corners`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-corners)
+- [ ] [`omarchy-hyprland-focus-app`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-focus-app)
+- [ ] [`omarchy-hyprland-monitor-config-upgrade`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-monitor-config-upgrade)
+- [ ] [`omarchy-hyprland-session-lock-stranded`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-session-lock-stranded)
+- [ ] [`omarchy-hyprland-session-locked`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-session-locked)
+- [ ] [`omarchy-hyprland-software-rendering`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-software-rendering)
+- [ ] [`omarchy-hyprland-window-close-all`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-close-all)
+- [ ] [`omarchy-hyprland-window-gaps-toggle`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-gaps-toggle)
+- [ ] [`omarchy-hyprland-window-minimize`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-minimize)
+- [ ] [`omarchy-hyprland-window-pop`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-pop)
+- [ ] [`omarchy-hyprland-window-single-square-aspect-toggle`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-single-square-aspect-toggle)
+- [ ] [`omarchy-hyprland-window-tile`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-tile)
+- [ ] [`omarchy-hyprland-window-tiled-fullscreen-toggle`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-tiled-fullscreen-toggle)
+- [ ] [`omarchy-hyprland-window-transparency`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-transparency)
+- [ ] [`omarchy-hyprland-window-transparency-toggle`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-transparency-toggle)
+- [ ] [`omarchy-hyprland-window-width`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-window-width)
+- [x] [`omarchy-hyprland-workspace-layout-current`](src/omarchy-hyprland-workspace-layout-current.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-workspace-layout-current))
+- [ ] [`omarchy-hyprland-workspace-layout-default`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-workspace-layout-default)
+- [x] [`omarchy-hyprland-workspace-layout-toggle`](src/omarchy-hyprland-workspace-layout-toggle.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-workspace-layout-toggle))
 
 ### `omarchy-i18n` (1)
 
-- [ ] `omarchy-i18n`
+- [ ] [`omarchy-i18n`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-i18n)
 
 ### `omarchy-icons` (9)
 
-- [ ] `omarchy-icons-current`
-- [ ] `omarchy-icons-extras`
-- [ ] `omarchy-icons-install`
-- [ ] `omarchy-icons-list`
-- [ ] `omarchy-icons-preview`
-- [ ] `omarchy-icons-remove`
-- [ ] `omarchy-icons-set`
-- [ ] `omarchy-icons-switcher`
-- [ ] `omarchy-icons-update`
+- [ ] [`omarchy-icons-current`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-current)
+- [ ] [`omarchy-icons-extras`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-extras)
+- [ ] [`omarchy-icons-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-install)
+- [ ] [`omarchy-icons-list`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-list)
+- [ ] [`omarchy-icons-preview`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-preview)
+- [ ] [`omarchy-icons-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-remove)
+- [ ] [`omarchy-icons-set`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-set)
+- [ ] [`omarchy-icons-switcher`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-switcher)
+- [ ] [`omarchy-icons-update`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-icons-update)
 
 ### `omarchy-input` (1)
 
-- [ ] `omarchy-input-method`
+- [ ] [`omarchy-input-method`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-input-method)
 
 ### `omarchy-install` (52)
 
-- [ ] `omarchy-install-ai-chatgpt`
-- [ ] `omarchy-install-ai-claude`
-- [ ] `omarchy-install-ai-cli`
-- [ ] `omarchy-install-ai-herdr`
-- [ ] `omarchy-install-ai-hermes`
-- [ ] `omarchy-install-ai-openclaw`
-- [ ] `omarchy-install-ai-t3-code`
-- [ ] `omarchy-install-and-launch`
-- [ ] `omarchy-install-app`
-- [ ] `omarchy-install-browser`
-- [ ] `omarchy-install-browser-extensions`
-- [ ] `omarchy-install-camera`
-- [ ] `omarchy-install-chromium-claude`
-- [ ] `omarchy-install-chromium-copy-url`
-- [ ] `omarchy-install-chromium-system-title-bar`
-- [ ] `omarchy-install-chromium-ytdlp`
-- [ ] `omarchy-install-cli-basecamp`
-- [ ] `omarchy-install-cli-hey`
-- [ ] `omarchy-install-dev-env`
-- [ ] `omarchy-install-dictation-hex`
-- [ ] `omarchy-install-dictation-superwhisper`
-- [ ] `omarchy-install-dictation-voxtype`
-- [ ] `omarchy-install-docker-dbs`
-- [ ] `omarchy-install-editor-emacs`
-- [ ] `omarchy-install-editor-helix`
-- [ ] `omarchy-install-editor-vscode`
-- [ ] `omarchy-install-editor-zed`
-- [ ] `omarchy-install-font`
-- [ ] `omarchy-install-gaming-battlenet`
-- [ ] `omarchy-install-gaming-geforce-now`
-- [ ] `omarchy-install-gaming-gpu-lib32`
-- [ ] `omarchy-install-gaming-heroic`
-- [ ] `omarchy-install-gaming-lutris`
-- [ ] `omarchy-install-gaming-retroarch`
-- [ ] `omarchy-install-gaming-steam`
-- [ ] `omarchy-install-gaming-tools`
-- [ ] `omarchy-install-gaming-xbox-cloud`
-- [ ] `omarchy-install-gaming-xbox-controllers`
-- [ ] `omarchy-install-hermes-cli`
-- [ ] `omarchy-install-openclaw-cli`
-- [ ] `omarchy-install-preinstalls`
-- [ ] `omarchy-install-service-1password`
-- [ ] `omarchy-install-service-dropbox`
-- [ ] `omarchy-install-service-microsoft`
-- [ ] `omarchy-install-service-nordvpn`
-- [ ] `omarchy-install-service-once`
-- [ ] `omarchy-install-service-signal`
-- [ ] `omarchy-install-service-sunshine`
-- [ ] `omarchy-install-service-tailscale`
-- [ ] `omarchy-install-t3code-app`
-- [ ] `omarchy-install-terminal`
-- [ ] `omarchy-install-video-decode`
+- [ ] [`omarchy-install-ai-chatgpt`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-ai-chatgpt)
+- [ ] [`omarchy-install-ai-claude`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-ai-claude)
+- [ ] [`omarchy-install-ai-cli`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-ai-cli)
+- [ ] [`omarchy-install-ai-herdr`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-ai-herdr)
+- [ ] [`omarchy-install-ai-hermes`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-ai-hermes)
+- [ ] [`omarchy-install-ai-openclaw`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-ai-openclaw)
+- [ ] [`omarchy-install-ai-t3-code`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-ai-t3-code)
+- [ ] [`omarchy-install-and-launch`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-and-launch)
+- [ ] [`omarchy-install-app`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-app)
+- [ ] [`omarchy-install-browser`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-browser)
+- [ ] [`omarchy-install-browser-extensions`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-browser-extensions)
+- [ ] [`omarchy-install-camera`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-camera)
+- [ ] [`omarchy-install-chromium-claude`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-chromium-claude)
+- [ ] [`omarchy-install-chromium-copy-url`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-chromium-copy-url)
+- [ ] [`omarchy-install-chromium-system-title-bar`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-chromium-system-title-bar)
+- [ ] [`omarchy-install-chromium-ytdlp`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-chromium-ytdlp)
+- [ ] [`omarchy-install-cli-basecamp`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-cli-basecamp)
+- [ ] [`omarchy-install-cli-hey`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-cli-hey)
+- [ ] [`omarchy-install-dev-env`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-dev-env)
+- [ ] [`omarchy-install-dictation-hex`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-dictation-hex)
+- [ ] [`omarchy-install-dictation-superwhisper`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-dictation-superwhisper)
+- [ ] [`omarchy-install-dictation-voxtype`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-dictation-voxtype)
+- [ ] [`omarchy-install-docker-dbs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-docker-dbs)
+- [ ] [`omarchy-install-editor-emacs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-editor-emacs)
+- [ ] [`omarchy-install-editor-helix`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-editor-helix)
+- [ ] [`omarchy-install-editor-vscode`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-editor-vscode)
+- [ ] [`omarchy-install-editor-zed`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-editor-zed)
+- [ ] [`omarchy-install-font`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-font)
+- [ ] [`omarchy-install-gaming-battlenet`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-battlenet)
+- [ ] [`omarchy-install-gaming-geforce-now`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-geforce-now)
+- [ ] [`omarchy-install-gaming-gpu-lib32`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-gpu-lib32)
+- [ ] [`omarchy-install-gaming-heroic`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-heroic)
+- [ ] [`omarchy-install-gaming-lutris`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-lutris)
+- [ ] [`omarchy-install-gaming-retroarch`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-retroarch)
+- [ ] [`omarchy-install-gaming-steam`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-steam)
+- [ ] [`omarchy-install-gaming-tools`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-tools)
+- [ ] [`omarchy-install-gaming-xbox-cloud`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-xbox-cloud)
+- [ ] [`omarchy-install-gaming-xbox-controllers`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-gaming-xbox-controllers)
+- [ ] [`omarchy-install-hermes-cli`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-hermes-cli)
+- [ ] [`omarchy-install-openclaw-cli`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-openclaw-cli)
+- [ ] [`omarchy-install-preinstalls`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-preinstalls)
+- [ ] [`omarchy-install-service-1password`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-service-1password)
+- [ ] [`omarchy-install-service-dropbox`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-service-dropbox)
+- [ ] [`omarchy-install-service-microsoft`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-service-microsoft)
+- [ ] [`omarchy-install-service-nordvpn`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-service-nordvpn)
+- [ ] [`omarchy-install-service-once`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-service-once)
+- [ ] [`omarchy-install-service-signal`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-service-signal)
+- [ ] [`omarchy-install-service-sunshine`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-service-sunshine)
+- [ ] [`omarchy-install-service-tailscale`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-service-tailscale)
+- [ ] [`omarchy-install-t3code-app`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-t3code-app)
+- [ ] [`omarchy-install-terminal`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-terminal)
+- [ ] [`omarchy-install-video-decode`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-install-video-decode)
 
 ### `omarchy-installed` (2)
 
-- [ ] `omarchy-installed-service-dropbox`
-- [ ] `omarchy-installed-service-tailscale`
+- [ ] [`omarchy-installed-service-dropbox`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-installed-service-dropbox)
+- [ ] [`omarchy-installed-service-tailscale`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-installed-service-tailscale)
 
 ### `omarchy-kernel` (1)
 
-- [ ] `omarchy-kernel`
+- [ ] [`omarchy-kernel`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-kernel)
 
 ### `omarchy-language` (1)
 
-- [ ] `omarchy-language`
+- [ ] [`omarchy-language`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-language)
 
 ### `omarchy-launch` (27)
 
-- [ ] `omarchy-launch-1password`
-- [ ] `omarchy-launch-about`
-- [ ] `omarchy-launch-battlenet`
-- [ ] `omarchy-launch-browser`
-- [ ] `omarchy-launch-browser-prewarm`
-- [ ] `omarchy-launch-discord-community`
-- [ ] `omarchy-launch-docker-tui`
-- [ ] `omarchy-launch-editor`
-- [ ] `omarchy-launch-files`
-- [ ] `omarchy-launch-files-cwd`
-- [ ] `omarchy-launch-floating-terminal-with-presentation`
-- [ ] `omarchy-launch-manual`
-- [ ] `omarchy-launch-nautilus`
-- [ ] `omarchy-launch-nautilus-cwd`
-- [ ] `omarchy-launch-openclaw`
-- [ ] `omarchy-launch-or-focus`
-- [ ] `omarchy-launch-or-focus-tui`
-- [ ] `omarchy-launch-or-focus-webapp`
-- [ ] `omarchy-launch-screensaver`
-- [ ] `omarchy-launch-signal`
-- [ ] `omarchy-launch-spotify`
-- [ ] `omarchy-launch-terminal`
-- [ ] `omarchy-launch-terminal-herdr`
-- [ ] `omarchy-launch-terminal-tmux`
-- [ ] `omarchy-launch-tui`
-- [ ] `omarchy-launch-versions`
-- [ ] `omarchy-launch-webapp`
+- [ ] [`omarchy-launch-1password`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-1password)
+- [ ] [`omarchy-launch-about`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-about)
+- [ ] [`omarchy-launch-battlenet`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-battlenet)
+- [ ] [`omarchy-launch-browser`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-browser)
+- [ ] [`omarchy-launch-browser-prewarm`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-browser-prewarm)
+- [ ] [`omarchy-launch-discord-community`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-discord-community)
+- [ ] [`omarchy-launch-docker-tui`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-docker-tui)
+- [ ] [`omarchy-launch-editor`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-editor)
+- [ ] [`omarchy-launch-files`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-files)
+- [ ] [`omarchy-launch-files-cwd`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-files-cwd)
+- [ ] [`omarchy-launch-floating-terminal-with-presentation`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-floating-terminal-with-presentation)
+- [ ] [`omarchy-launch-manual`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-manual)
+- [ ] [`omarchy-launch-nautilus`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-nautilus)
+- [ ] [`omarchy-launch-nautilus-cwd`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-nautilus-cwd)
+- [ ] [`omarchy-launch-openclaw`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-openclaw)
+- [ ] [`omarchy-launch-or-focus`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-or-focus)
+- [ ] [`omarchy-launch-or-focus-tui`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-or-focus-tui)
+- [ ] [`omarchy-launch-or-focus-webapp`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-or-focus-webapp)
+- [ ] [`omarchy-launch-screensaver`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-screensaver)
+- [ ] [`omarchy-launch-signal`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-signal)
+- [ ] [`omarchy-launch-spotify`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-spotify)
+- [ ] [`omarchy-launch-terminal`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-terminal)
+- [ ] [`omarchy-launch-terminal-herdr`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-terminal-herdr)
+- [ ] [`omarchy-launch-terminal-tmux`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-terminal-tmux)
+- [ ] [`omarchy-launch-tui`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-tui)
+- [ ] [`omarchy-launch-versions`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-versions)
+- [ ] [`omarchy-launch-webapp`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-webapp)
 
 ### `omarchy-lifecycle` (1)
 
-- [ ] `omarchy-lifecycle-dispatch`
+- [ ] [`omarchy-lifecycle-dispatch`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-lifecycle-dispatch)
 
 ### `omarchy-locale` (2)
 
-- [ ] `omarchy-locale-generate`
-- [ ] `omarchy-locale-session`
+- [ ] [`omarchy-locale-generate`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-locale-generate)
+- [ ] [`omarchy-locale-session`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-locale-session)
 
 ### `omarchy-menu` (15)
 
-- [ ] `omarchy-menu`
-- [ ] `omarchy-menu-clipboard`
-- [ ] `omarchy-menu-emoji`
-- [ ] `omarchy-menu-emoji-insert`
-- [ ] `omarchy-menu-file`
-- [ ] `omarchy-menu-herdr-keybindings`
-- [ ] `omarchy-menu-images`
-- [ ] `omarchy-menu-input`
-- [ ] `omarchy-menu-keybindings`
-- [ ] `omarchy-menu-plugin`
-- [ ] `omarchy-menu-region-formats`
-- [ ] `omarchy-menu-select`
-- [ ] `omarchy-menu-share`
-- [ ] `omarchy-menu-timezone`
-- [ ] `omarchy-menu-tmux-keybindings`
+- [ ] [`omarchy-menu`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu)
+- [ ] [`omarchy-menu-clipboard`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-clipboard)
+- [ ] [`omarchy-menu-emoji`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-emoji)
+- [ ] [`omarchy-menu-emoji-insert`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-emoji-insert)
+- [ ] [`omarchy-menu-file`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-file)
+- [ ] [`omarchy-menu-herdr-keybindings`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-herdr-keybindings)
+- [ ] [`omarchy-menu-images`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-images)
+- [ ] [`omarchy-menu-input`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-input)
+- [ ] [`omarchy-menu-keybindings`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-keybindings)
+- [ ] [`omarchy-menu-plugin`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-plugin)
+- [ ] [`omarchy-menu-region-formats`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-region-formats)
+- [ ] [`omarchy-menu-select`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-select)
+- [ ] [`omarchy-menu-share`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-share)
+- [ ] [`omarchy-menu-timezone`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-timezone)
+- [ ] [`omarchy-menu-tmux-keybindings`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-menu-tmux-keybindings)
 
 ### `omarchy-migrate` (2)
 
-- [ ] `omarchy-migrate`
-- [ ] `omarchy-migrate-notify`
+- [ ] [`omarchy-migrate`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-migrate)
+- [ ] [`omarchy-migrate-notify`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-migrate-notify)
 
 ### `omarchy-mise` (2)
 
-- [ ] `omarchy-mise-default-tools`
-- [ ] `omarchy-mise-install`
+- [ ] [`omarchy-mise-default-tools`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-mise-default-tools)
+- [ ] [`omarchy-mise-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-mise-install)
 
 ### `omarchy-models` (3)
 
-- [ ] `omarchy-models`
-- [ ] `omarchy-models-launchers`
-- [ ] `omarchy-models-warmup`
+- [ ] [`omarchy-models`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-models)
+- [ ] [`omarchy-models-launchers`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-models-launchers)
+- [ ] [`omarchy-models-warmup`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-models-warmup)
 
 ### `omarchy-n1x` (1)
 
-- [ ] `omarchy-n1x-probe`
+- [ ] [`omarchy-n1x-probe`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-n1x-probe)
 
 ### `omarchy-network` (9)
 
-- [ ] `omarchy-network-band`
-- [ ] `omarchy-network-captive-portal`
-- [ ] `omarchy-network-ethernet`
-- [ ] `omarchy-network-password`
-- [ ] `omarchy-network-qr`
-- [ ] `omarchy-network-speedtest`
-- [ ] `omarchy-network-status`
-- [ ] `omarchy-network-wifi`
-- [ ] `omarchy-network-wifi-connected`
+- [ ] [`omarchy-network-band`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-band)
+- [ ] [`omarchy-network-captive-portal`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-captive-portal)
+- [ ] [`omarchy-network-ethernet`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-ethernet)
+- [ ] [`omarchy-network-password`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-password)
+- [ ] [`omarchy-network-qr`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-qr)
+- [ ] [`omarchy-network-speedtest`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-speedtest)
+- [ ] [`omarchy-network-status`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-status)
+- [ ] [`omarchy-network-wifi`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-wifi)
+- [ ] [`omarchy-network-wifi-connected`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-network-wifi-connected)
 
 ### `omarchy-notification` (5)
 
-- [ ] `omarchy-notification-battery`
-- [ ] `omarchy-notification-dismiss`
-- [ ] `omarchy-notification-send`
-- [ ] `omarchy-notification-time`
-- [ ] `omarchy-notification-weather`
+- [ ] [`omarchy-notification-battery`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-notification-battery)
+- [ ] [`omarchy-notification-dismiss`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-notification-dismiss)
+- [ ] [`omarchy-notification-send`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-notification-send)
+- [ ] [`omarchy-notification-time`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-notification-time)
+- [ ] [`omarchy-notification-weather`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-notification-weather)
 
 ### `omarchy-openclaw` (1)
 
-- [ ] `omarchy-openclaw-onboard`
+- [ ] [`omarchy-openclaw-onboard`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-openclaw-onboard)
 
 ### `omarchy-pkg` (11)
 
-- [ ] `omarchy-pkg-add`
-- [ ] `omarchy-pkg-add-curated`
-- [ ] `omarchy-pkg-aur-accessible`
-- [ ] `omarchy-pkg-aur-add`
-- [ ] `omarchy-pkg-aur-install`
-- [ ] `omarchy-pkg-defaults`
-- [ ] `omarchy-pkg-drop`
-- [ ] `omarchy-pkg-install`
-- [ ] `omarchy-pkg-missing`
-- [ ] `omarchy-pkg-present`
-- [ ] `omarchy-pkg-remove`
+- [ ] [`omarchy-pkg-add`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-add)
+- [ ] [`omarchy-pkg-add-curated`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-add-curated)
+- [ ] [`omarchy-pkg-aur-accessible`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-aur-accessible)
+- [ ] [`omarchy-pkg-aur-add`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-aur-add)
+- [ ] [`omarchy-pkg-aur-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-aur-install)
+- [ ] [`omarchy-pkg-defaults`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-defaults)
+- [ ] [`omarchy-pkg-drop`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-drop)
+- [ ] [`omarchy-pkg-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-install)
+- [ ] [`omarchy-pkg-missing`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-missing)
+- [ ] [`omarchy-pkg-present`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-present)
+- [ ] [`omarchy-pkg-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-pkg-remove)
 
 ### `omarchy-plugin` (9)
 
-- [ ] `omarchy-plugin-add`
-- [ ] `omarchy-plugin-catalog`
-- [ ] `omarchy-plugin-clone`
-- [ ] `omarchy-plugin-disable`
-- [ ] `omarchy-plugin-enable`
-- [ ] `omarchy-plugin-list`
-- [ ] `omarchy-plugin-remove`
-- [ ] `omarchy-plugin-update`
-- [ ] `omarchy-plugin-validate`
+- [ ] [`omarchy-plugin-add`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-add)
+- [ ] [`omarchy-plugin-catalog`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-catalog)
+- [ ] [`omarchy-plugin-clone`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-clone)
+- [ ] [`omarchy-plugin-disable`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-disable)
+- [ ] [`omarchy-plugin-enable`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-enable)
+- [ ] [`omarchy-plugin-list`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-list)
+- [ ] [`omarchy-plugin-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-remove)
+- [ ] [`omarchy-plugin-update`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-update)
+- [ ] [`omarchy-plugin-validate`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-plugin-validate)
 
 ### `omarchy-power` (1)
 
-- [ ] `omarchy-power-present`
+- [ ] [`omarchy-power-present`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-power-present)
 
 ### `omarchy-powerprofiles` (4)
 
-- [ ] `omarchy-powerprofiles-floor`
-- [ ] `omarchy-powerprofiles-init`
-- [ ] `omarchy-powerprofiles-list`
-- [ ] `omarchy-powerprofiles-set`
+- [ ] [`omarchy-powerprofiles-floor`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-powerprofiles-floor)
+- [ ] [`omarchy-powerprofiles-init`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-powerprofiles-init)
+- [ ] [`omarchy-powerprofiles-list`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-powerprofiles-list)
+- [ ] [`omarchy-powerprofiles-set`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-powerprofiles-set)
 
 ### `omarchy-provision` (5)
 
-- [ ] `omarchy-provision-first-run`
-- [ ] `omarchy-provision-hardware`
-- [ ] `omarchy-provision-next-boot`
-- [ ] `omarchy-provision-owner`
-- [ ] `omarchy-provision-user`
+- [ ] [`omarchy-provision-first-run`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-provision-first-run)
+- [ ] [`omarchy-provision-hardware`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-provision-hardware)
+- [ ] [`omarchy-provision-next-boot`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-provision-next-boot)
+- [ ] [`omarchy-provision-owner`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-provision-owner)
+- [ ] [`omarchy-provision-user`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-provision-user)
 
 ### `omarchy-realtime` (1)
 
-- [ ] `omarchy-realtime-repair`
+- [ ] [`omarchy-realtime-repair`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-realtime-repair)
 
 ### `omarchy-refresh` (12)
 
-- [ ] `omarchy-refresh-applications`
-- [ ] `omarchy-refresh-chromium`
-- [ ] `omarchy-refresh-config`
-- [ ] `omarchy-refresh-dock`
-- [ ] `omarchy-refresh-herdr`
-- [ ] `omarchy-refresh-herdr-app`
-- [ ] `omarchy-refresh-hyprland`
-- [ ] `omarchy-refresh-hyprsunset`
-- [ ] `omarchy-refresh-limine`
-- [ ] `omarchy-refresh-pacman`
-- [ ] `omarchy-refresh-shell`
-- [ ] `omarchy-refresh-tmux`
+- [ ] [`omarchy-refresh-applications`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-applications)
+- [ ] [`omarchy-refresh-chromium`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-chromium)
+- [ ] [`omarchy-refresh-config`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-config)
+- [ ] [`omarchy-refresh-dock`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-dock)
+- [ ] [`omarchy-refresh-herdr`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-herdr)
+- [ ] [`omarchy-refresh-herdr-app`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-herdr-app)
+- [ ] [`omarchy-refresh-hyprland`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-hyprland)
+- [ ] [`omarchy-refresh-hyprsunset`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-hyprsunset)
+- [ ] [`omarchy-refresh-limine`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-limine)
+- [ ] [`omarchy-refresh-pacman`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-pacman)
+- [ ] [`omarchy-refresh-shell`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-shell)
+- [ ] [`omarchy-refresh-tmux`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-refresh-tmux)
 
 ### `omarchy-region` (5)
 
-- [ ] `omarchy-region`
-- [ ] `omarchy-region-cn`
-- [ ] `omarchy-region-formats`
-- [ ] `omarchy-region-global`
-- [ ] `omarchy-region-set`
+- [ ] [`omarchy-region`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-region)
+- [ ] [`omarchy-region-cn`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-region-cn)
+- [ ] [`omarchy-region-formats`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-region-formats)
+- [ ] [`omarchy-region-global`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-region-global)
+- [ ] [`omarchy-region-set`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-region-set)
 
 ### `omarchy-reinstall` (3)
 
-- [ ] `omarchy-reinstall`
-- [ ] `omarchy-reinstall-configs`
-- [ ] `omarchy-reinstall-pkgs`
+- [ ] [`omarchy-reinstall`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-reinstall)
+- [ ] [`omarchy-reinstall-configs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-reinstall-configs)
+- [ ] [`omarchy-reinstall-pkgs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-reinstall-pkgs)
 
 ### `omarchy-reminder` (1)
 
-- [ ] `omarchy-reminder`
+- [ ] [`omarchy-reminder`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-reminder)
 
 ### `omarchy-remove` (40)
 
-- [ ] `omarchy-remove-ai-amp`
-- [ ] `omarchy-remove-ai-antigravity`
-- [ ] `omarchy-remove-ai-chatgpt`
-- [ ] `omarchy-remove-ai-claude`
-- [ ] `omarchy-remove-ai-cli`
-- [ ] `omarchy-remove-ai-grok-bot`
-- [ ] `omarchy-remove-ai-hermes`
-- [ ] `omarchy-remove-ai-lm-studio`
-- [ ] `omarchy-remove-ai-ollama`
-- [ ] `omarchy-remove-ai-openclaw`
-- [ ] `omarchy-remove-ai-perplexity`
-- [ ] `omarchy-remove-ai-t3-code`
-- [ ] `omarchy-remove-browser`
-- [ ] `omarchy-remove-dev-env`
-- [ ] `omarchy-remove-dictation-hex`
-- [ ] `omarchy-remove-dictation-superwhisper`
-- [ ] `omarchy-remove-dictation-voxtype`
-- [ ] `omarchy-remove-gaming-battlenet`
-- [ ] `omarchy-remove-gaming-geforce-now`
-- [ ] `omarchy-remove-gaming-heroic`
-- [ ] `omarchy-remove-gaming-lutris`
-- [ ] `omarchy-remove-gaming-minecraft`
-- [ ] `omarchy-remove-gaming-moonlight`
-- [ ] `omarchy-remove-gaming-retroarch`
-- [ ] `omarchy-remove-gaming-steam`
-- [ ] `omarchy-remove-gaming-tools`
-- [ ] `omarchy-remove-gaming-xbox-cloud`
-- [ ] `omarchy-remove-gaming-xbox-controllers`
-- [ ] `omarchy-remove-launcher-entry`
-- [ ] `omarchy-remove-preinstalls`
-- [ ] `omarchy-remove-security-fido2`
-- [ ] `omarchy-remove-security-fingerprint`
-- [ ] `omarchy-remove-security-sshd`
-- [ ] `omarchy-remove-security-sudoless-docker`
-- [ ] `omarchy-remove-service-1password`
-- [ ] `omarchy-remove-service-dropbox`
-- [ ] `omarchy-remove-service-microsoft`
-- [ ] `omarchy-remove-service-ssh-agent`
-- [ ] `omarchy-remove-service-sunshine`
-- [ ] `omarchy-remove-service-tailscale`
+- [ ] [`omarchy-remove-ai-amp`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-amp)
+- [ ] [`omarchy-remove-ai-antigravity`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-antigravity)
+- [ ] [`omarchy-remove-ai-chatgpt`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-chatgpt)
+- [ ] [`omarchy-remove-ai-claude`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-claude)
+- [ ] [`omarchy-remove-ai-cli`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-cli)
+- [ ] [`omarchy-remove-ai-grok-bot`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-grok-bot)
+- [ ] [`omarchy-remove-ai-hermes`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-hermes)
+- [ ] [`omarchy-remove-ai-lm-studio`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-lm-studio)
+- [ ] [`omarchy-remove-ai-ollama`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-ollama)
+- [ ] [`omarchy-remove-ai-openclaw`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-openclaw)
+- [ ] [`omarchy-remove-ai-perplexity`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-perplexity)
+- [ ] [`omarchy-remove-ai-t3-code`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-ai-t3-code)
+- [ ] [`omarchy-remove-browser`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-browser)
+- [ ] [`omarchy-remove-dev-env`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-dev-env)
+- [ ] [`omarchy-remove-dictation-hex`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-dictation-hex)
+- [ ] [`omarchy-remove-dictation-superwhisper`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-dictation-superwhisper)
+- [ ] [`omarchy-remove-dictation-voxtype`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-dictation-voxtype)
+- [ ] [`omarchy-remove-gaming-battlenet`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-battlenet)
+- [ ] [`omarchy-remove-gaming-geforce-now`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-geforce-now)
+- [ ] [`omarchy-remove-gaming-heroic`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-heroic)
+- [ ] [`omarchy-remove-gaming-lutris`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-lutris)
+- [ ] [`omarchy-remove-gaming-minecraft`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-minecraft)
+- [ ] [`omarchy-remove-gaming-moonlight`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-moonlight)
+- [ ] [`omarchy-remove-gaming-retroarch`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-retroarch)
+- [ ] [`omarchy-remove-gaming-steam`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-steam)
+- [ ] [`omarchy-remove-gaming-tools`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-tools)
+- [ ] [`omarchy-remove-gaming-xbox-cloud`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-xbox-cloud)
+- [ ] [`omarchy-remove-gaming-xbox-controllers`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-gaming-xbox-controllers)
+- [ ] [`omarchy-remove-launcher-entry`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-launcher-entry)
+- [ ] [`omarchy-remove-preinstalls`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-preinstalls)
+- [ ] [`omarchy-remove-security-fido2`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-security-fido2)
+- [ ] [`omarchy-remove-security-fingerprint`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-security-fingerprint)
+- [ ] [`omarchy-remove-security-sshd`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-security-sshd)
+- [ ] [`omarchy-remove-security-sudoless-docker`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-security-sudoless-docker)
+- [ ] [`omarchy-remove-service-1password`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-service-1password)
+- [ ] [`omarchy-remove-service-dropbox`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-service-dropbox)
+- [ ] [`omarchy-remove-service-microsoft`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-service-microsoft)
+- [ ] [`omarchy-remove-service-ssh-agent`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-service-ssh-agent)
+- [ ] [`omarchy-remove-service-sunshine`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-service-sunshine)
+- [ ] [`omarchy-remove-service-tailscale`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-remove-service-tailscale)
 
 ### `omarchy-restart` (15)
 
-- [ ] `omarchy-restart-app`
-- [ ] `omarchy-restart-bluetooth`
-- [ ] `omarchy-restart-browser`
-- [ ] `omarchy-restart-btop`
-- [ ] `omarchy-restart-gum`
-- [ ] `omarchy-restart-helix`
-- [ ] `omarchy-restart-herdr`
-- [ ] `omarchy-restart-hyprsunset`
-- [ ] `omarchy-restart-opencode`
-- [ ] `omarchy-restart-shell`
-- [ ] `omarchy-restart-terminal`
-- [ ] `omarchy-restart-tmux`
-- [ ] `omarchy-restart-trackpad`
-- [ ] `omarchy-restart-wifi`
-- [ ] `omarchy-restart-xcompose`
+- [ ] [`omarchy-restart-app`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-app)
+- [ ] [`omarchy-restart-bluetooth`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-bluetooth)
+- [ ] [`omarchy-restart-browser`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-browser)
+- [ ] [`omarchy-restart-btop`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-btop)
+- [ ] [`omarchy-restart-gum`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-gum)
+- [ ] [`omarchy-restart-helix`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-helix)
+- [ ] [`omarchy-restart-herdr`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-herdr)
+- [ ] [`omarchy-restart-hyprsunset`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-hyprsunset)
+- [ ] [`omarchy-restart-opencode`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-opencode)
+- [ ] [`omarchy-restart-shell`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-shell)
+- [ ] [`omarchy-restart-terminal`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-terminal)
+- [ ] [`omarchy-restart-tmux`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-tmux)
+- [ ] [`omarchy-restart-trackpad`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-trackpad)
+- [ ] [`omarchy-restart-wifi`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-wifi)
+- [ ] [`omarchy-restart-xcompose`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-restart-xcompose)
 
 ### `omarchy-rollcall` (1)
 
-- [ ] `omarchy-rollcall`
+- [ ] [`omarchy-rollcall`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-rollcall)
 
 ### `omarchy-security` (1)
 
-- [ ] `omarchy-security-functions`
+- [ ] [`omarchy-security-functions`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-security-functions)
 
 ### `omarchy-setup` (11)
 
-- [ ] `omarchy-setup-git`
-- [ ] `omarchy-setup-hostname`
-- [ ] `omarchy-setup-input`
-- [ ] `omarchy-setup-keyboard`
-- [ ] `omarchy-setup-security-fido2`
-- [ ] `omarchy-setup-security-fingerprint`
-- [ ] `omarchy-setup-security-fingerprint-enroll`
-- [ ] `omarchy-setup-security-passwordless-login`
-- [ ] `omarchy-setup-security-ssh-agent`
-- [ ] `omarchy-setup-security-sshd`
-- [ ] `omarchy-setup-security-sudoless-docker`
+- [ ] [`omarchy-setup-git`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-git)
+- [ ] [`omarchy-setup-hostname`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-hostname)
+- [ ] [`omarchy-setup-input`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-input)
+- [ ] [`omarchy-setup-keyboard`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-keyboard)
+- [ ] [`omarchy-setup-security-fido2`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-security-fido2)
+- [ ] [`omarchy-setup-security-fingerprint`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-security-fingerprint)
+- [ ] [`omarchy-setup-security-fingerprint-enroll`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-security-fingerprint-enroll)
+- [ ] [`omarchy-setup-security-passwordless-login`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-security-passwordless-login)
+- [ ] [`omarchy-setup-security-ssh-agent`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-security-ssh-agent)
+- [ ] [`omarchy-setup-security-sshd`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-security-sshd)
+- [ ] [`omarchy-setup-security-sudoless-docker`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-setup-security-sudoless-docker)
 
 ### `omarchy-shell` (2)
 
-- [ ] `omarchy-shell`
-- [ ] `omarchy-shell-config`
+- [ ] [`omarchy-shell`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-shell)
+- [ ] [`omarchy-shell-config`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-shell-config)
 
 ### `omarchy-show` (2)
 
-- [ ] `omarchy-show-done`
-- [ ] `omarchy-show-logo`
+- [ ] [`omarchy-show-done`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-show-done)
+- [ ] [`omarchy-show-logo`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-show-logo)
 
 ### `omarchy-sleep` (1)
 
-- [ ] `omarchy-sleep-disabled`
+- [ ] [`omarchy-sleep-disabled`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-sleep-disabled)
 
 ### `omarchy-snapshot` (1)
 
-- [ ] `omarchy-snapshot`
+- [ ] [`omarchy-snapshot`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-snapshot)
 
 ### `omarchy-state` (1)
 
-- [ ] `omarchy-state`
+- [ ] [`omarchy-state`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-state)
 
 ### `omarchy-sudo` (3)
 
-- [ ] `omarchy-sudo-docker`
-- [ ] `omarchy-sudo-keepalive`
-- [ ] `omarchy-sudo-passwordless`
+- [ ] [`omarchy-sudo-docker`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-sudo-docker)
+- [ ] [`omarchy-sudo-keepalive`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-sudo-keepalive)
+- [ ] [`omarchy-sudo-passwordless`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-sudo-passwordless)
 
 ### `omarchy-system` (11)
 
-- [ ] `omarchy-system`
-- [ ] `omarchy-system-factory-reset`
-- [ ] `omarchy-system-factory-reset-finish`
-- [ ] `omarchy-system-lid-close`
-- [ ] `omarchy-system-lock`
-- [ ] `omarchy-system-login`
-- [ ] `omarchy-system-login-recover`
-- [ ] `omarchy-system-sleep-facetimehd`
-- [ ] `omarchy-system-stats`
-- [ ] `omarchy-system-wait-drm`
-- [ ] `omarchy-system-wake`
+- [ ] [`omarchy-system`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system)
+- [ ] [`omarchy-system-factory-reset`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-factory-reset)
+- [ ] [`omarchy-system-factory-reset-finish`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-factory-reset-finish)
+- [ ] [`omarchy-system-lid-close`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-lid-close)
+- [ ] [`omarchy-system-lock`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-lock)
+- [ ] [`omarchy-system-login`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-login)
+- [ ] [`omarchy-system-login-recover`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-login-recover)
+- [ ] [`omarchy-system-sleep-facetimehd`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-sleep-facetimehd)
+- [ ] [`omarchy-system-stats`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-stats)
+- [ ] [`omarchy-system-wait-drm`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-wait-drm)
+- [ ] [`omarchy-system-wake`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-system-wake)
 
 ### `omarchy-tailscale` (2)
 
-- [ ] `omarchy-tailscale-receive`
-- [ ] `omarchy-tailscale-send`
+- [ ] [`omarchy-tailscale-receive`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-tailscale-receive)
+- [ ] [`omarchy-tailscale-send`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-tailscale-send)
 
 ### `omarchy-theme` (51)
 
-- [ ] `omarchy-theme-available`
-- [ ] `omarchy-theme-bg-boot-intro`
-- [ ] `omarchy-theme-bg-cache`
-- [ ] `omarchy-theme-bg-current`
-- [ ] `omarchy-theme-bg-generate`
-- [ ] `omarchy-theme-bg-install`
-- [ ] `omarchy-theme-bg-intro`
-- [ ] `omarchy-theme-bg-next`
-- [ ] `omarchy-theme-bg-set`
-- [ ] `omarchy-theme-bg-switcher`
-- [ ] `omarchy-theme-color`
-- [ ] `omarchy-theme-colors-from-alacritty`
-- [ ] `omarchy-theme-current`
-- [ ] `omarchy-theme-default`
-- [ ] `omarchy-theme-dir`
-- [ ] `omarchy-theme-extras`
-- [ ] `omarchy-theme-icon-palette`
-- [ ] `omarchy-theme-install`
-- [ ] `omarchy-theme-list`
-- [ ] `omarchy-theme-osc`
-- [ ] `omarchy-theme-refresh`
-- [ ] `omarchy-theme-remove`
-- [ ] `omarchy-theme-set`
-- [ ] `omarchy-theme-set-browser`
-- [ ] `omarchy-theme-set-browser-policy`
-- [ ] `omarchy-theme-set-claude`
-- [ ] `omarchy-theme-set-fcitx5`
-- [ ] `omarchy-theme-set-foot`
-- [ ] `omarchy-theme-set-glass`
-- [ ] `omarchy-theme-set-gnome`
-- [ ] `omarchy-theme-set-herdr-app`
-- [ ] `omarchy-theme-set-herdr-machines`
-- [ ] `omarchy-theme-set-hermes`
-- [ ] `omarchy-theme-set-hunk`
-- [ ] `omarchy-theme-set-icons`
-- [ ] `omarchy-theme-set-keyboard`
-- [ ] `omarchy-theme-set-keyboard-asus-rog`
-- [ ] `omarchy-theme-set-keyboard-f16`
-- [ ] `omarchy-theme-set-keyboard-razer`
-- [ ] `omarchy-theme-set-obsidian`
-- [ ] `omarchy-theme-set-pi`
-- [ ] `omarchy-theme-set-qt`
-- [ ] `omarchy-theme-set-splash`
-- [ ] `omarchy-theme-set-splash-colors`
-- [ ] `omarchy-theme-set-splash-icon`
-- [ ] `omarchy-theme-set-t3code`
-- [ ] `omarchy-theme-set-templates`
-- [ ] `omarchy-theme-set-tmux`
-- [ ] `omarchy-theme-set-vscode`
-- [ ] `omarchy-theme-switcher`
-- [ ] `omarchy-theme-update`
+- [ ] [`omarchy-theme-available`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-available)
+- [ ] [`omarchy-theme-bg-boot-intro`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-boot-intro)
+- [ ] [`omarchy-theme-bg-cache`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-cache)
+- [ ] [`omarchy-theme-bg-current`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-current)
+- [ ] [`omarchy-theme-bg-generate`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-generate)
+- [ ] [`omarchy-theme-bg-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-install)
+- [ ] [`omarchy-theme-bg-intro`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-intro)
+- [ ] [`omarchy-theme-bg-next`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-next)
+- [ ] [`omarchy-theme-bg-set`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-set)
+- [ ] [`omarchy-theme-bg-switcher`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-bg-switcher)
+- [ ] [`omarchy-theme-color`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-color)
+- [ ] [`omarchy-theme-colors-from-alacritty`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-colors-from-alacritty)
+- [ ] [`omarchy-theme-current`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-current)
+- [ ] [`omarchy-theme-default`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-default)
+- [ ] [`omarchy-theme-dir`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-dir)
+- [ ] [`omarchy-theme-extras`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-extras)
+- [ ] [`omarchy-theme-icon-palette`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-icon-palette)
+- [ ] [`omarchy-theme-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-install)
+- [ ] [`omarchy-theme-list`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-list)
+- [ ] [`omarchy-theme-osc`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-osc)
+- [ ] [`omarchy-theme-refresh`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-refresh)
+- [ ] [`omarchy-theme-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-remove)
+- [ ] [`omarchy-theme-set`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set)
+- [ ] [`omarchy-theme-set-browser`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-browser)
+- [ ] [`omarchy-theme-set-browser-policy`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-browser-policy)
+- [ ] [`omarchy-theme-set-claude`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-claude)
+- [ ] [`omarchy-theme-set-fcitx5`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-fcitx5)
+- [ ] [`omarchy-theme-set-foot`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-foot)
+- [ ] [`omarchy-theme-set-glass`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-glass)
+- [ ] [`omarchy-theme-set-gnome`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-gnome)
+- [ ] [`omarchy-theme-set-herdr-app`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-herdr-app)
+- [ ] [`omarchy-theme-set-herdr-machines`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-herdr-machines)
+- [ ] [`omarchy-theme-set-hermes`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-hermes)
+- [ ] [`omarchy-theme-set-hunk`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-hunk)
+- [ ] [`omarchy-theme-set-icons`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-icons)
+- [ ] [`omarchy-theme-set-keyboard`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-keyboard)
+- [ ] [`omarchy-theme-set-keyboard-asus-rog`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-keyboard-asus-rog)
+- [ ] [`omarchy-theme-set-keyboard-f16`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-keyboard-f16)
+- [ ] [`omarchy-theme-set-keyboard-razer`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-keyboard-razer)
+- [ ] [`omarchy-theme-set-obsidian`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-obsidian)
+- [ ] [`omarchy-theme-set-pi`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-pi)
+- [ ] [`omarchy-theme-set-qt`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-qt)
+- [ ] [`omarchy-theme-set-splash`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-splash)
+- [ ] [`omarchy-theme-set-splash-colors`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-splash-colors)
+- [ ] [`omarchy-theme-set-splash-icon`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-splash-icon)
+- [ ] [`omarchy-theme-set-t3code`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-t3code)
+- [ ] [`omarchy-theme-set-templates`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-templates)
+- [ ] [`omarchy-theme-set-tmux`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-tmux)
+- [ ] [`omarchy-theme-set-vscode`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-set-vscode)
+- [ ] [`omarchy-theme-switcher`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-switcher)
+- [ ] [`omarchy-theme-update`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-theme-update)
 
 ### `omarchy-toggle` (15)
 
-- [ ] `omarchy-toggle`
-- [ ] `omarchy-toggle-animations`
-- [ ] `omarchy-toggle-bar`
-- [ ] `omarchy-toggle-crash-capture`
-- [ ] `omarchy-toggle-fullscreen-desktop`
-- [ ] `omarchy-toggle-hybrid-gpu`
-- [ ] `omarchy-toggle-idle`
-- [ ] `omarchy-toggle-input-device`
-- [ ] `omarchy-toggle-nightlight`
-- [ ] `omarchy-toggle-notification-silencing`
-- [ ] `omarchy-toggle-screensaver`
-- [ ] `omarchy-toggle-suspend`
-- [ ] `omarchy-toggle-theme-sync`
-- [ ] `omarchy-toggle-touchpad`
-- [ ] `omarchy-toggle-touchscreen`
+- [ ] [`omarchy-toggle`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle)
+- [ ] [`omarchy-toggle-animations`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-animations)
+- [ ] [`omarchy-toggle-bar`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-bar)
+- [ ] [`omarchy-toggle-crash-capture`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-crash-capture)
+- [ ] [`omarchy-toggle-fullscreen-desktop`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-fullscreen-desktop)
+- [ ] [`omarchy-toggle-hybrid-gpu`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-hybrid-gpu)
+- [ ] [`omarchy-toggle-idle`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-idle)
+- [ ] [`omarchy-toggle-input-device`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-input-device)
+- [ ] [`omarchy-toggle-nightlight`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-nightlight)
+- [ ] [`omarchy-toggle-notification-silencing`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-notification-silencing)
+- [ ] [`omarchy-toggle-screensaver`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-screensaver)
+- [ ] [`omarchy-toggle-suspend`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-suspend)
+- [ ] [`omarchy-toggle-theme-sync`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-theme-sync)
+- [ ] [`omarchy-toggle-touchpad`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-touchpad)
+- [ ] [`omarchy-toggle-touchscreen`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-toggle-touchscreen)
 
 ### `omarchy-transcode` (2)
 
-- [ ] `omarchy-transcode`
-- [ ] `omarchy-transcode-ascii`
+- [ ] [`omarchy-transcode`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-transcode)
+- [ ] [`omarchy-transcode-ascii`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-transcode-ascii)
 
 ### `omarchy-tray` (1)
 
-- [ ] `omarchy-tray-context-menu`
+- [ ] [`omarchy-tray-context-menu`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-tray-context-menu)
 
 ### `omarchy-tui` (3)
 
-- [ ] `omarchy-tui-install`
-- [ ] `omarchy-tui-remove`
-- [ ] `omarchy-tui-remove-all`
+- [ ] [`omarchy-tui-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-tui-install)
+- [ ] [`omarchy-tui-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-tui-remove)
+- [ ] [`omarchy-tui-remove-all`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-tui-remove-all)
 
 ### `omarchy-update` (25)
 
-- [ ] `omarchy-update`
-- [ ] `omarchy-update-analyze-logs`
-- [ ] `omarchy-update-aur-pkgs`
-- [ ] `omarchy-update-available`
-- [ ] `omarchy-update-boot`
-- [ ] `omarchy-update-boot-splash`
-- [ ] `omarchy-update-confirm`
-- [ ] `omarchy-update-dev`
-- [ ] `omarchy-update-firmware`
-- [ ] `omarchy-update-keyring`
-- [ ] `omarchy-update-lock`
-- [ ] `omarchy-update-mise`
-- [ ] `omarchy-update-orphan-pkgs`
-- [ ] `omarchy-update-pacman`
-- [ ] `omarchy-update-pacman-guard`
-- [ ] `omarchy-update-pkg-prune`
-- [ ] `omarchy-update-qualcomm-device-trees`
-- [ ] `omarchy-update-requires-free-space`
-- [ ] `omarchy-update-restart`
-- [ ] `omarchy-update-status`
-- [ ] `omarchy-update-stay-awake`
-- [ ] `omarchy-update-system-pkgs`
-- [ ] `omarchy-update-system-pkgs-when-conflicted`
-- [ ] `omarchy-update-time`
-- [ ] `omarchy-update-user-notify`
+- [ ] [`omarchy-update`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update)
+- [ ] [`omarchy-update-analyze-logs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-analyze-logs)
+- [ ] [`omarchy-update-aur-pkgs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-aur-pkgs)
+- [ ] [`omarchy-update-available`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-available)
+- [ ] [`omarchy-update-boot`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-boot)
+- [ ] [`omarchy-update-boot-splash`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-boot-splash)
+- [ ] [`omarchy-update-confirm`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-confirm)
+- [ ] [`omarchy-update-dev`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-dev)
+- [ ] [`omarchy-update-firmware`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-firmware)
+- [ ] [`omarchy-update-keyring`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-keyring)
+- [ ] [`omarchy-update-lock`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-lock)
+- [ ] [`omarchy-update-mise`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-mise)
+- [ ] [`omarchy-update-orphan-pkgs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-orphan-pkgs)
+- [ ] [`omarchy-update-pacman`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-pacman)
+- [ ] [`omarchy-update-pacman-guard`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-pacman-guard)
+- [ ] [`omarchy-update-pkg-prune`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-pkg-prune)
+- [ ] [`omarchy-update-qualcomm-device-trees`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-qualcomm-device-trees)
+- [ ] [`omarchy-update-requires-free-space`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-requires-free-space)
+- [ ] [`omarchy-update-restart`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-restart)
+- [ ] [`omarchy-update-status`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-status)
+- [ ] [`omarchy-update-stay-awake`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-stay-awake)
+- [ ] [`omarchy-update-system-pkgs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-system-pkgs)
+- [ ] [`omarchy-update-system-pkgs-when-conflicted`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-system-pkgs-when-conflicted)
+- [ ] [`omarchy-update-time`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-time)
+- [ ] [`omarchy-update-user-notify`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-update-user-notify)
 
 ### `omarchy-upgrade` (1)
 
-- [ ] `omarchy-upgrade-to-quattro`
+- [ ] [`omarchy-upgrade-to-quattro`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-upgrade-to-quattro)
 
 ### `omarchy-version` (4)
 
-- [ ] `omarchy-version`
-- [ ] `omarchy-version-branch`
-- [ ] `omarchy-version-channel`
-- [ ] `omarchy-version-pkgs`
+- [ ] [`omarchy-version`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-version)
+- [ ] [`omarchy-version-branch`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-version-branch)
+- [ ] [`omarchy-version-channel`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-version-channel)
+- [ ] [`omarchy-version-pkgs`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-version-pkgs)
 
 ### `omarchy-voxtype` (2)
 
-- [ ] `omarchy-voxtype-config`
-- [ ] `omarchy-voxtype-model`
+- [ ] [`omarchy-voxtype-config`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-voxtype-config)
+- [ ] [`omarchy-voxtype-model`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-voxtype-model)
 
 ### `omarchy-weather` (3)
 
-- [ ] `omarchy-weather-icon`
-- [ ] `omarchy-weather-location`
-- [ ] `omarchy-weather-status`
+- [ ] [`omarchy-weather-icon`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-weather-icon)
+- [ ] [`omarchy-weather-location`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-weather-location)
+- [ ] [`omarchy-weather-status`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-weather-status)
 
 ### `omarchy-webapp` (6)
 
-- [ ] `omarchy-webapp-handler-hey`
-- [ ] `omarchy-webapp-handler-zoom`
-- [ ] `omarchy-webapp-install`
-- [ ] `omarchy-webapp-remove`
-- [ ] `omarchy-webapp-remove-all`
-- [ ] `omarchy-webapp-window-class`
+- [ ] [`omarchy-webapp-handler-hey`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-webapp-handler-hey)
+- [ ] [`omarchy-webapp-handler-zoom`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-webapp-handler-zoom)
+- [ ] [`omarchy-webapp-install`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-webapp-install)
+- [ ] [`omarchy-webapp-remove`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-webapp-remove)
+- [ ] [`omarchy-webapp-remove-all`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-webapp-remove-all)
+- [ ] [`omarchy-webapp-window-class`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-webapp-window-class)
 
 ### `omarchy-windows` (2)
 
-- [ ] `omarchy-windows-key`
-- [ ] `omarchy-windows-vm`
+- [ ] [`omarchy-windows-key`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-windows-key)
+- [ ] [`omarchy-windows-vm`](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-windows-vm)
