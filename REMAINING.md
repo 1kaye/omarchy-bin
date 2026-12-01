@@ -3,12 +3,12 @@
 Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/src/`.
 
 - **Total upstream (`/usr/share/omarchy/bin`):** 671
-- **Rewritten in C (`/usr/share/omarchy/bin`):** 54
+- **Rewritten in C (`/usr/share/omarchy/bin`):** 56
 - **Extra shell service rewrites:** 1 (`omarchy-idle-screensaver`)
 - **Custom Hyprland helpers (non-upstream `bin`):** 1 (`full-width-toggle`)
-- **Remaining upstream scripts:** 617
+- **Remaining upstream scripts:** 615
 
-## Already Rewritten (55)
+## Already Rewritten (57)
 
 - [x] `omarchy-audio-input-mute`
 - [x] `omarchy-audio-input-set-default`
@@ -54,6 +54,8 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [x] `omarchy-hyprland-toggle`
 - [x] `omarchy-hyprland-toggle-disabled`
 - [x] `omarchy-hyprland-toggle-enabled`
+- [x] `omarchy-hyprland-workspace-layout-current`
+- [x] `omarchy-hyprland-workspace-layout-toggle` *(custom cycle: scrolling → dwindle → floating)*
 - [x] `omarchy-idle-screensaver` *(shell service)*
 - [x] `omarchy-launch-shell`
 - [x] `omarchy-monitor-state`
@@ -70,7 +72,7 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 
 - [x] `full-width-toggle` *(scrolling-safe `SUPER + ALT + F` toggle; upstream uses inline `hl.dsp.window.fullscreen` dispatcher)*
 
-## Not Rewritten Yet (617)
+## Not Rewritten Yet (615)
 
 ### `omarchy` (1)
 
@@ -394,9 +396,9 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-hyprland-window-transparency`
 - [ ] `omarchy-hyprland-window-transparency-toggle`
 - [ ] `omarchy-hyprland-window-width`
-- [ ] `omarchy-hyprland-workspace-layout-current`
+- [x] `omarchy-hyprland-workspace-layout-current`
 - [ ] `omarchy-hyprland-workspace-layout-default`
-- [ ] `omarchy-hyprland-workspace-layout-toggle`
+- [x] `omarchy-hyprland-workspace-layout-toggle`
 
 ### `omarchy-i18n` (1)
 

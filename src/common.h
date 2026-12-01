@@ -794,4 +794,218 @@ static inline void notify_i18n(const char *key) {
   run_cmd_capture(n_argv, NULL, 0);
 }
 
+static inline void omarchy_state_home(char *out, size_t sz) {
+  const char *sh = getenv("XDG_STATE_HOME");
+  if (sh && sh[0]) {
+    snprintf(out, sz, "%s", sh);
+  } else {
+    snprintf(out, sz, "%s/.local/state", get_home());
+  }
+}
+
+static inline bool hypr_json_find_key_top(const char *json, const char *key,
+                                          const char **val_out) {
+  size_t klen = strlen(key);
+  int depth = 0;
+  for (const char *p = json; *p; p++) {
+    char c = *p;
+    if (c == '{') {
+      depth++;
+      continue;
+    }
+    if (c == '}') {
+      if (depth > 0) depth--;
+      continue;
+    }
+    if (c == '"') {
+      const char *ks = p + 1;
+      const char *ke = ks;
+      while (*ke && *ke != '"') {
+        if (*ke == '\\' && ke[1]) ke++;
+        ke++;
+      }
+      size_t kl = (size_t)(ke - ks);
+      const char *a = *ke ? ke + 1 : ke;
+      while (*a && isspace((unsigned char)*a)) a++;
+      if (depth == 1 && *a == ':' && kl == klen && strncmp(ks, key, klen) == 0) {
+        a++;
+        while (*a && isspace((unsigned char)*a)) a++;
+        *val_out = a;
+        return true;
+      }
+      p = *ke ? ke : ke - 1;
+    }
+  }
+  return false;
+}
+
+static inline bool hypr_json_get_int(const char *json, const char *key, int *out) {
+  const char *v = NULL;
+  if (!hypr_json_find_key_top(json, key, &v)) return false;
+  if (*v != '-' && !isdigit((unsigned char)*v)) return false;
+  *out = atoi(v);
+  return true;
+}
+
+static inline bool hypr_json_get_double(const char *json, const char *key, double *out) {
+  const char *v = NULL;
+  if (!hypr_json_find_key_top(json, key, &v)) return false;
+  if (*v != '-' && !isdigit((unsigned char)*v)) return false;
+  *out = strtod(v, NULL);
+  return true;
+}
+
+static inline bool hypr_json_get_bool(const char *json, const char *key, bool *out) {
+  const char *v = NULL;
+  if (!hypr_json_find_key_top(json, key, &v)) return false;
+  if (strncmp(v, "true", 4) == 0) {
+    *out = true;
+    return true;
+  }
+  if (strncmp(v, "false", 5) == 0) {
+    *out = false;
+    return true;
+  }
+  return false;
+}
+
+static inline bool hypr_json_get_str(const char *json, const char *key,
+                                     char *out, size_t sz) {
+  const char *v = NULL;
+  if (!hypr_json_find_key_top(json, key, &v) || *v != '"') return false;
+  parse_json_str(v, out, sz);
+  return true;
+}
+
+static inline bool hypr_json_get_size_width(const char *json, int *out_w) {
+  const char *v = NULL;
+  if (!hypr_json_find_key_top(json, "size", &v) || *v != '[') return false;
+  v++;
+  while (*v && isspace((unsigned char)*v)) v++;
+  if (!isdigit((unsigned char)*v) && *v != '-') return false;
+  *out_w = atoi(v);
+  return true;
+}
+
+static inline bool read_lua_attr_word(const char *path, const char *attr,
+                                      char *out, size_t sz) {
+  char buf[512];
+  if (!read_small_file(path, buf, sizeof(buf))) return false;
+  size_t alen = strlen(attr);
+  const char *p = buf;
+  while ((p = strstr(p, attr)) != NULL) {
+    bool left_ok = (p == buf) || (!isalnum((unsigned char)p[-1]) && p[-1] != '_');
+    const char *q = p + alen;
+    while (*q && isspace((unsigned char)*q)) q++;
+    if (left_ok && *q == '=') {
+      q++;
+      while (*q && isspace((unsigned char)*q)) q++;
+      if (*q == '"') {
+        q++;
+        size_t i = 0;
+        while (q[i] && q[i] != '"' && isalpha((unsigned char)q[i]) && i + 1 < sz) {
+          out[i] = q[i];
+          i++;
+        }
+        out[i] = '\0';
+        return i > 0;
+      }
+    }
+    p += alen;
+  }
+  return false;
+}
+
+static inline void hypr_layout_default_mode(char *out, size_t sz) {
+  char sh[512], file[640];
+  omarchy_state_home(sh, sizeof(sh));
+  snprintf(file, sizeof(file), "%s/omarchy/workspace-layouts/default.lua", sh);
+  if (read_lua_attr_word(file, "default", out, sz)) return;
+
+  out[0] = '\0';
+  char *opt = hypr_ipc_query(NULL, NULL, "j/getoption general.layout");
+  if (opt) {
+    hypr_json_get_str(opt, "str", out, sz);
+    free(opt);
+  }
+  if (!out[0]) snprintf(out, sz, "dwindle");
+}
+
+static inline void hypr_workspace_tiled_layout(int ws_id, char *out, size_t sz) {
+  out[0] = '\0';
+  char *ws_all = hypr_ipc_query(NULL, NULL, "j/workspaces");
+  if (!ws_all) return;
+
+  const char *p = ws_all;
+  int depth = 0;
+  const char *obj_start = NULL;
+  for (; *p; p++) {
+    if (*p == '"') {
+      p++;
+      while (*p && *p != '"') {
+        if (*p == '\\' && p[1]) p++;
+        p++;
+      }
+      if (!*p) break;
+      continue;
+    }
+    if (*p == '{') {
+      if (depth == 0) obj_start = p;
+      depth++;
+    } else if (*p == '}') {
+      if (depth > 0) depth--;
+      if (depth == 0 && obj_start) {
+        size_t len = (size_t)(p - obj_start + 1);
+        char *slice = malloc(len + 1);
+        if (slice) {
+          memcpy(slice, obj_start, len);
+          slice[len] = '\0';
+          int cur_id = -1;
+          if (hypr_json_get_int(slice, "id", &cur_id) && cur_id == ws_id) {
+            hypr_json_get_str(slice, "tiledLayout", out, sz);
+            free(slice);
+            break;
+          }
+          free(slice);
+        }
+        obj_start = NULL;
+      }
+    }
+  }
+  free(ws_all);
+}
+
+static inline void hypr_layout_current_mode(int opt_ws_id, int *out_ws_id,
+                                            char *out, size_t sz) {
+  int ws_id = opt_ws_id;
+  char tiled[64] = "";
+
+  if (ws_id > 0) {
+    hypr_workspace_tiled_layout(ws_id, tiled, sizeof(tiled));
+  } else {
+    char *ws_json = hypr_ipc_query(NULL, NULL, "j/activeworkspace");
+    if (ws_json) {
+      hypr_json_get_int(ws_json, "id", &ws_id);
+      hypr_json_get_str(ws_json, "tiledLayout", tiled, sizeof(tiled));
+      free(ws_json);
+    }
+  }
+  if (out_ws_id) *out_ws_id = ws_id;
+
+  out[0] = '\0';
+  if (ws_id >= 1) {
+    char sh[512], file[640], def_file[640];
+    omarchy_state_home(sh, sizeof(sh));
+    snprintf(file, sizeof(file), "%s/omarchy/workspace-layouts/%d.lua", sh, ws_id);
+    if (!read_lua_attr_word(file, "mode", out, sz)) {
+      snprintf(def_file, sizeof(def_file), "%s/omarchy/workspace-layouts/default.lua", sh);
+      if (file_exists(def_file)) {
+        hypr_layout_default_mode(out, sz);
+      }
+    }
+  }
+  if (!out[0] && tiled[0]) snprintf(out, sz, "%s", tiled);
+  if (!out[0]) snprintf(out, sz, "dwindle");
+}
+
 #endif

@@ -55,6 +55,8 @@ TOOLS := \
 	omarchy-hyprland-toggle \
 	omarchy-hyprland-toggle-disabled \
 	omarchy-hyprland-toggle-enabled \
+	omarchy-hyprland-workspace-layout-current \
+	omarchy-hyprland-workspace-layout-toggle \
 	omarchy-idle-screensaver \
 	omarchy-launch-shell \
 	omarchy-monitor-state \

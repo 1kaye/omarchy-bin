@@ -29,7 +29,7 @@ So I rewrote them in C and statically linked them with `musl-gcc`.
 Every tool is its own standalone `.c` file under [`src/`](src/) matching `/usr/share/omarchy/bin/` 1-to-1, plus a shared [`src/common.h`](src/common.h) and [`Makefile`](Makefile).
 That way when `omarchy update` changes a single upstream script, you can update or delete just that one binary without breaking anything else.
 
-- **Rewritten so far:** 54 `/usr/share/omarchy/bin` scripts + 1 shell service (`screensaver.py`) = **55 upstream rewrites**
+- **Rewritten so far:** 56 `/usr/share/omarchy/bin` scripts + 1 shell service (`screensaver.py`) = **57 upstream rewrites**
 - **Custom Hyprland helpers (non-upstream `bin`):** 1 (`full-width-toggle` — `colresize`-based `SUPER + ALT + F` toggle in `scrolling` workspaces so left/right navigation stays unlocked)
 - **Not rewritten yet:** see [`REMAINING.md`](REMAINING.md)
 
