@@ -3,15 +3,26 @@
 Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/src/`.
 
 - **Total upstream (`/usr/share/omarchy/bin`):** 671
-- **Rewritten in C (`/usr/share/omarchy/bin`):** 41
+- **Rewritten in C (`/usr/share/omarchy/bin`):** 54
 - **Extra shell service rewrites:** 1 (`omarchy-idle-screensaver`)
-- **Remaining:** 630
+- **Remaining:** 617
 
-## Already Rewritten (42)
+## Already Rewritten (55)
 
+- [x] `omarchy-audio-input-mute`
+- [x] `omarchy-audio-input-set-default`
+- [x] `omarchy-audio-mv7plus`
+- [x] `omarchy-audio-output-set-default`
+- [x] `omarchy-audio-output-sink`
+- [x] `omarchy-audio-output-switch`
+- [x] `omarchy-audio-output-volume`
+- [x] `omarchy-audio-sink-availability`
+- [x] `omarchy-audio-source-switch`
+- [x] `omarchy-audio-tuning`
 - [x] `omarchy-brightness-display`
 - [x] `omarchy-brightness-display-apple`
 - [x] `omarchy-brightness-display-ddc`
+- [x] `omarchy-brightness-keyboard-mute`
 - [x] `omarchy-cmd-present`
 - [x] `omarchy-crash-watch`
 - [x] `omarchy-display-text-size`
@@ -22,6 +33,7 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [x] `omarchy-hw-external-monitors`
 - [x] `omarchy-hw-laptop`
 - [x] `omarchy-hw-laptop-closed`
+- [x] `omarchy-hw-match`
 - [x] `omarchy-hyprland-monitor-clamshell`
 - [x] `omarchy-hyprland-monitor-external-active`
 - [x] `omarchy-hyprland-monitor-focused`
@@ -46,13 +58,14 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [x] `omarchy-monitor-state`
 - [x] `omarchy-notification-wait`
 - [x] `omarchy-osd`
+- [x] `omarchy-restart-audio`
 - [x] `omarchy-restart-hyprctl`
 - [x] `omarchy-system-lid-inhibit`
 - [x] `omarchy-system-sleep-lock`
 - [x] `omarchy-system-sleep-monitor`
 - [x] `omarchy-toggle-enabled`
 
-## Not Rewritten Yet (630)
+## Not Rewritten Yet (617)
 
 ### `omarchy` (1)
 
@@ -127,19 +140,6 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 
 - [ ] `omarchy-ascii`
 
-### `omarchy-audio` (10)
-
-- [ ] `omarchy-audio-input-mute`
-- [ ] `omarchy-audio-input-set-default`
-- [ ] `omarchy-audio-mv7plus`
-- [ ] `omarchy-audio-output-set-default`
-- [ ] `omarchy-audio-output-sink`
-- [ ] `omarchy-audio-output-switch`
-- [ ] `omarchy-audio-output-volume`
-- [ ] `omarchy-audio-sink-availability`
-- [ ] `omarchy-audio-source-switch`
-- [ ] `omarchy-audio-tuning`
-
 ### `omarchy-bar` (2)
 
 - [ ] `omarchy-bar`
@@ -175,10 +175,9 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-branding-about-cpu`
 - [ ] `omarchy-branding-screensaver`
 
-### `omarchy-brightness` (2)
+### `omarchy-brightness` (1)
 
 - [ ] `omarchy-brightness-keyboard`
-- [ ] `omarchy-brightness-keyboard-mute`
 
 ### `omarchy-camera` (5)
 
@@ -329,7 +328,7 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-hook`
 - [ ] `omarchy-hook-install`
 
-### `omarchy-hw` (40)
+### `omarchy-hw` (39)
 
 - [ ] `omarchy-hw-aarch64`
 - [ ] `omarchy-hw-aarch64-apple`
@@ -350,7 +349,6 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-hw-intel`
 - [ ] `omarchy-hw-intel-ptl`
 - [ ] `omarchy-hw-intel-sof`
-- [ ] `omarchy-hw-match`
 - [ ] `omarchy-hw-match-device-tree`
 - [ ] `omarchy-hw-n1x`
 - [ ] `omarchy-hw-nvidia`
@@ -709,10 +707,9 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-remove-service-sunshine`
 - [ ] `omarchy-remove-service-tailscale`
 
-### `omarchy-restart` (16)
+### `omarchy-restart` (15)
 
 - [ ] `omarchy-restart-app`
-- [ ] `omarchy-restart-audio`
 - [ ] `omarchy-restart-bluetooth`
 - [ ] `omarchy-restart-browser`
 - [ ] `omarchy-restart-btop`

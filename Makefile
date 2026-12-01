@@ -10,9 +10,20 @@ BINDIR  := $(HOME)/.local/bin
 SRCDIR  := src
 
 TOOLS := \
+	omarchy-audio-input-mute \
+	omarchy-audio-input-set-default \
+	omarchy-audio-mv7plus \
+	omarchy-audio-output-set-default \
+	omarchy-audio-output-sink \
+	omarchy-audio-output-switch \
+	omarchy-audio-output-volume \
+	omarchy-audio-sink-availability \
+	omarchy-audio-source-switch \
+	omarchy-audio-tuning \
 	omarchy-brightness-display \
 	omarchy-brightness-display-apple \
 	omarchy-brightness-display-ddc \
+	omarchy-brightness-keyboard-mute \
 	omarchy-cmd-present \
 	omarchy-crash-watch \
 	omarchy-display-text-size \
@@ -23,6 +34,7 @@ TOOLS := \
 	omarchy-hw-external-monitors \
 	omarchy-hw-laptop \
 	omarchy-hw-laptop-closed \
+	omarchy-hw-match \
 	omarchy-hyprland-monitor-clamshell \
 	omarchy-hyprland-monitor-external-active \
 	omarchy-hyprland-monitor-focused \
@@ -47,6 +59,7 @@ TOOLS := \
 	omarchy-monitor-state \
 	omarchy-notification-wait \
 	omarchy-osd \
+	omarchy-restart-audio \
 	omarchy-restart-hyprctl \
 	omarchy-system-lid-inhibit \
 	omarchy-system-sleep-lock \

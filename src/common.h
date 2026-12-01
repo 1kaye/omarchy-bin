@@ -8,6 +8,8 @@
 #include <fcntl.h>
 #include <fnmatch.h>
 #include <math.h>
+#include <poll.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,6 +18,7 @@
 #include <sys/stat.h>
 #include <sys/un.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #define MAX_MONITORS 32
@@ -181,6 +184,172 @@ static inline int run_cmd_capture(char *const argv[], char *out, size_t out_sz) 
   while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
   }
   return WIFEXITED(status) ? WEXITSTATUS(status) : 127;
+}
+
+static inline long long monotonic_ms_now(void) {
+  struct timespec ts;
+  if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0) {
+    return (long long)ts.tv_sec * 1000LL + ts.tv_nsec / 1000000LL;
+  }
+  return (long long)time(NULL) * 1000LL;
+}
+
+/* Run argv with optional C locale, optional timeout_ms (>0), and optional
+ * dynamically allocated stdout capture (*out_buf). Caller frees *out_buf. */
+static inline int run_cmd_alloc(char *const argv[], int timeout_ms, bool force_c_locale,
+                                char **out_buf) {
+  if (out_buf) *out_buf = NULL;
+  int pfd[2] = {-1, -1};
+  if (out_buf && pipe(pfd) < 0) return 127;
+
+  pid_t pid = fork();
+  if (pid < 0) {
+    if (pfd[0] >= 0) {
+      close(pfd[0]);
+      close(pfd[1]);
+    }
+    return 127;
+  }
+  if (pid == 0) {
+    if (force_c_locale) setenv("LC_ALL", "C", 1);
+    int devnull = open("/dev/null", O_RDWR);
+    if (devnull >= 0) {
+      dup2(devnull, STDIN_FILENO);
+      dup2(devnull, STDERR_FILENO);
+      if (pfd[1] < 0) dup2(devnull, STDOUT_FILENO);
+      if (devnull > STDERR_FILENO) close(devnull);
+    }
+    if (pfd[1] >= 0) {
+      close(pfd[0]);
+      dup2(pfd[1], STDOUT_FILENO);
+      close(pfd[1]);
+    }
+    execvp(argv[0], argv);
+    _exit(127);
+  }
+
+  size_t cap = 4096, len = 0;
+  char *buf = NULL;
+  if (pfd[0] >= 0) {
+    close(pfd[1]);
+    fcntl(pfd[0], F_SETFL, O_NONBLOCK);
+    buf = malloc(cap);
+    if (buf) buf[0] = '\0';
+  }
+
+  long long deadline = (timeout_ms > 0) ? (monotonic_ms_now() + timeout_ms) : 0;
+  bool timed_out = false, exited = false, pipe_eof = (pfd[0] < 0);
+  int status = 0;
+
+  while (!exited || !pipe_eof) {
+    if (!pipe_eof && buf) {
+      while (true) {
+        if (len + 2048 >= cap) {
+          if (cap >= 2 * 1024 * 1024) break;
+          size_t ncap = cap * 2;
+          char *nb = realloc(buf, ncap);
+          if (!nb) break;
+          buf = nb;
+          cap = ncap;
+        }
+        ssize_t n = read(pfd[0], buf + len, cap - 1 - len);
+        if (n > 0) {
+          len += (size_t)n;
+          buf[len] = '\0';
+        } else if (n == 0) {
+          pipe_eof = true;
+          break;
+        } else {
+          if (errno == EINTR) continue;
+          break;
+        }
+      }
+    }
+
+    if (!exited) {
+      pid_t r = waitpid(pid, &status, WNOHANG);
+      if (r == pid) exited = true;
+    }
+    if (exited && pipe_eof) break;
+
+    int wait_ms = 25;
+    if (deadline > 0) {
+      long long rem = deadline - monotonic_ms_now();
+      if (rem <= 0) {
+        timed_out = true;
+        break;
+      }
+      if (rem < wait_ms) wait_ms = (int)rem;
+    }
+
+    if (!pipe_eof) {
+      struct pollfd pf = {.fd = pfd[0], .events = POLLIN};
+      poll(&pf, 1, wait_ms);
+    } else {
+      usleep((useconds_t)wait_ms * 1000U);
+    }
+  }
+
+  if (timed_out) {
+    kill(pid, SIGTERM);
+    long long kill_at = monotonic_ms_now() + 100;
+    while (waitpid(pid, &status, WNOHANG) == 0) {
+      if (monotonic_ms_now() >= kill_at) {
+        kill(pid, SIGKILL);
+        waitpid(pid, &status, 0);
+        break;
+      }
+      usleep(10000);
+    }
+  }
+
+  if (pfd[0] >= 0) close(pfd[0]);
+  if (out_buf) {
+    if (buf) {
+      while (len > 0 && (buf[len - 1] == '\n' || buf[len - 1] == '\r')) {
+        buf[--len] = '\0';
+      }
+    }
+    *out_buf = buf;
+  } else {
+    free(buf);
+  }
+  if (timed_out) return 124;
+  return WIFEXITED(status) ? WEXITSTATUS(status) : 127;
+}
+
+static inline bool files_identical(const char *a, const char *b) {
+  int fda = open(a, O_RDONLY);
+  int fdb = open(b, O_RDONLY);
+  if (fda < 0 || fdb < 0) {
+    if (fda >= 0) close(fda);
+    if (fdb >= 0) close(fdb);
+    return false;
+  }
+  struct stat sa, sb;
+  if (fstat(fda, &sa) < 0 || fstat(fdb, &sb) < 0 || sa.st_size != sb.st_size) {
+    close(fda);
+    close(fdb);
+    return false;
+  }
+  char ba[4096], bb[4096];
+  bool eq = true;
+  while (true) {
+    ssize_t na = read(fda, ba, sizeof(ba));
+    ssize_t nb = read(fdb, bb, sizeof(bb));
+    if (na != nb) {
+      eq = false;
+      break;
+    }
+    if (na <= 0) break;
+    if (memcmp(ba, bb, (size_t)na) != 0) {
+      eq = false;
+      break;
+    }
+  }
+  close(fda);
+  close(fdb);
+  return eq;
 }
 
 static inline bool cmd_in_path(const char *cmd) {
