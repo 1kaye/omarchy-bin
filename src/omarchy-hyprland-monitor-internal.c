@@ -65,10 +65,22 @@ int main(int argc, char **argv) {
     }
     if (!file_exists(flag_file) && !file_exists(mirror_file)) {
       mkdir_p(flag_dir);
-      FILE *fp = fopen(flag_file, "w");
-      if (fp) {
-        fprintf(fp, "hl.monitor({ output = \"%s\", disabled = true })\n", internal);
-        fclose(fp);
+      char tmp_file[700];
+      snprintf(tmp_file, sizeof(tmp_file), "%s/.internal-monitor-disable.tmp.XXXXXX", flag_dir);
+      int fd = mkstemp(tmp_file);
+      if (fd >= 0) {
+        FILE *fp = fdopen(fd, "w");
+        if (fp) {
+          fprintf(fp, "hl.monitor({ output = \"%s\", disabled = true })\n", internal);
+          fflush(fp);
+          fsync(fileno(fp));
+          fclose(fp);
+          chmod(tmp_file, 0644);
+          rename(tmp_file, flag_file);
+        } else {
+          close(fd);
+          unlink(tmp_file);
+        }
       }
       notify_i18n("monitor.laptopDisabled");
       char *r[] = {"omarchy-restart-hyprctl", NULL};

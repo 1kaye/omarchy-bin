@@ -36,6 +36,7 @@ TOOLS := \
 	omarchy-hyprland-toggle \
 	omarchy-hyprland-toggle-disabled \
 	omarchy-hyprland-toggle-enabled \
+	omarchy-idle-screensaver \
 	omarchy-monitor-state \
 	omarchy-osd \
 	omarchy-restart-hyprctl \

@@ -14,19 +14,20 @@ So I rewrote them in C and statically linked them with `musl-gcc`.
 
 | Daemon | Stock Omarchy | `omarchy-bin` (static musl) |
 |---|---|---|
+| `omarchy-idle-screensaver` (`screensaver.py`) | ~31.5 MB (`python3` + PyGObject + Gio/GLib) | **~108 KB** (1 proc, raw session D-Bus) |
 | `omarchy-drive-automount` | ~13.3 MB (3 procs: `bash` + `gdbus`) | **~56 KB** (1 proc, raw netlink) |
 | `omarchy-hyprland-monitor-watch` | ~12.0 MB (3 procs: `bash` + `socat`) | **~96 KB** (1 proc, raw `AF_UNIX`) |
-| `omarchy-system-sleep-monitor` | ~12.0 MB (3 procs: `systemd-inhibit` + `bash` + `dbus-monitor`) | **~88 KB** (1 proc, raw D-Bus wire) |
+| `omarchy-system-sleep-monitor` | ~12.0 MB (3 procs: `systemd-inhibit` + `bash` + `dbus-monitor`) | **~88 KB** (1 proc, raw system D-Bus) |
 | `omarchy-hyprland-monitor-clamshell` | ~110 ms (`bash` + `awk` + `sed` + `jq`) | **~5 ms** (pure C, no `jq`/`awk`/`sed`) |
 
-~37 MB of idle background daemons squished down to **~240 KB**. Worth it? Probably not. Satisfying? Extremely.
+~69 MB of idle background daemons squished down to **~348 KB**. Worth it? Probably not. Satisfying? Extremely.
 
 ## Structure
 
 Every tool is its own standalone `.c` file under [`src/`](src/) matching `/usr/share/omarchy/bin/` 1-to-1, plus a shared [`src/common.h`](src/common.h) and [`Makefile`](Makefile).
 That way when `omarchy update` changes a single upstream script, you can update or delete just that one binary without breaking anything else.
 
-- **Rewritten so far:** 37 / 671
+- **Rewritten so far:** 37 `/usr/share/omarchy/bin` scripts + 1 shell service (`screensaver.py`) = **38 static binaries**
 - **Not rewritten yet:** see [`REMAINING.md`](REMAINING.md)
 
 ## Build & Install
@@ -89,4 +90,24 @@ Then reload and restart the service:
 ```bash
 systemctl --user daemon-reload
 systemctl --user restart omarchy-sleep-lock.service
+```
+
+### 3. Idle screensaver inhibitor (`omarchy.idle` plugin)
+
+Clone the built-in idle service plugin so upgrades never overwrite it:
+
+```bash
+omarchy plugin clone omarchy.idle
+```
+
+Then in **`~/.config/omarchy/plugins/<username>.idle/Service.qml`**, replace the `screensaverInhibitService` command:
+
+```qml
+command: [Quickshell.env("HOME") + "/.local/bin/omarchy-idle-screensaver"]
+```
+
+And restart the shell:
+
+```bash
+omarchy restart shell
 ```
