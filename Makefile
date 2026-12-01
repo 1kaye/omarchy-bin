@@ -10,6 +10,7 @@ BINDIR  := $(HOME)/.local/bin
 SRCDIR  := src
 
 TOOLS := \
+	full-width-toggle \
 	omarchy-audio-input-mute \
 	omarchy-audio-input-set-default \
 	omarchy-audio-mv7plus \

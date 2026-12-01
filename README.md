@@ -29,7 +29,8 @@ So I rewrote them in C and statically linked them with `musl-gcc`.
 Every tool is its own standalone `.c` file under [`src/`](src/) matching `/usr/share/omarchy/bin/` 1-to-1, plus a shared [`src/common.h`](src/common.h) and [`Makefile`](Makefile).
 That way when `omarchy update` changes a single upstream script, you can update or delete just that one binary without breaking anything else.
 
-- **Rewritten so far:** 54 `/usr/share/omarchy/bin` scripts + 1 shell service (`screensaver.py`) = **55 static binaries**
+- **Rewritten so far:** 54 `/usr/share/omarchy/bin` scripts + 1 shell service (`screensaver.py`) = **55 upstream rewrites**
+- **Custom Hyprland helpers (non-upstream `bin`):** 1 (`full-width-toggle` — `colresize`-based `SUPER + ALT + F` toggle in `scrolling` workspaces so left/right navigation stays unlocked)
 - **Not rewritten yet:** see [`REMAINING.md`](REMAINING.md)
 
 ## Build & Install
@@ -122,4 +123,14 @@ And restart the shell:
 
 ```bash
 omarchy restart shell
+```
+
+### 4. Custom Hyprland helper: `full-width-toggle` (`SUPER + ALT + F`)
+
+Unlike the 1-to-1 `/usr/share/omarchy/bin` rewrites above, `full-width-toggle` is a **custom Hyprland helper** (upstream Omarchy binds `SUPER + ALT + F` directly to `hl.dsp.window.fullscreen({ mode = "maximized" })`, which locks focus movement in `scrolling` mode).
+
+Rebind it in **`~/.config/hypr/bindings.lua`**:
+
+```lua
+o.rebind("SUPER + ALT + F", "Full width", "full-width-toggle")
 ```

@@ -5,7 +5,8 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - **Total upstream (`/usr/share/omarchy/bin`):** 671
 - **Rewritten in C (`/usr/share/omarchy/bin`):** 54
 - **Extra shell service rewrites:** 1 (`omarchy-idle-screensaver`)
-- **Remaining:** 617
+- **Custom Hyprland helpers (non-upstream `bin`):** 1 (`full-width-toggle`)
+- **Remaining upstream scripts:** 617
 
 ## Already Rewritten (55)
 
@@ -64,6 +65,10 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [x] `omarchy-system-sleep-lock`
 - [x] `omarchy-system-sleep-monitor`
 - [x] `omarchy-toggle-enabled`
+
+## Custom Hyprland Helpers (1, non-upstream `bin`)
+
+- [x] `full-width-toggle` *(scrolling-safe `SUPER + ALT + F` toggle; upstream uses inline `hl.dsp.window.fullscreen` dispatcher)*
 
 ## Not Rewritten Yet (617)
 
