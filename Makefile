@@ -1,6 +1,11 @@
 CC      := musl-gcc
-CFLAGS  := -static -Os -s -Wall -Wextra -Isrc
-LDFLAGS := -lm
+CFLAGS  := -Os -flto -pipe \
+           -ffunction-sections -fdata-sections \
+           -fno-asynchronous-unwind-tables -fno-unwind-tables \
+           -Wall -Wextra -Wshadow -Wstrict-prototypes -Isrc
+LDFLAGS := -static -s -flto -Wl,--gc-sections
+LDLIBS  := -lm
+
 BINDIR  := $(HOME)/.local/bin
 SRCDIR  := src
 
@@ -48,14 +53,20 @@ TOOLS := \
 	omarchy-system-sleep-monitor \
 	omarchy-toggle-enabled
 
+BINS := $(addprefix $(BINDIR)/,$(TOOLS))
+
 .PHONY: all clean $(TOOLS)
 
-all: $(TOOLS)
+all: $(BINS)
 
-$(TOOLS): %: $(SRCDIR)/%.c $(SRCDIR)/common.h
-	@mkdir -p "$(BINDIR)"
-	$(CC) $(CFLAGS) $< -o "$(BINDIR)/$@.new" $(LDFLAGS)
-	@mv -f "$(BINDIR)/$@.new" "$(BINDIR)/$@"
+$(TOOLS): %: $(BINDIR)/%
+
+$(BINDIR):
+	@mkdir -p "$@"
+
+$(BINDIR)/%: $(SRCDIR)/%.c $(SRCDIR)/common.h | $(BINDIR)
+	$(CC) $(CFLAGS) $< $(LDFLAGS) -o "$@.new" $(LDLIBS)
+	@mv -f "$@.new" "$@"
 
 clean:
-	rm -f $(addprefix $(BINDIR)/,$(TOOLS))
+	rm -f $(BINS)
