@@ -1,0 +1,82 @@
+#include "common.h"
+
+static void wake_dpms(void) {
+  char *argv[] = {"hyprctl", "dispatch", "hl.dsp.dpms({ action = \"enable\" })", NULL};
+  run_cmd_capture(argv, NULL, 0);
+}
+
+static bool external_active(void) {
+  char *argv[] = {"omarchy-hyprland-monitor-external-active", NULL};
+  return run_cmd_capture(argv, NULL, 0) == 0;
+}
+
+int main(int argc, char **argv) {
+  if (argc < 2) {
+    fprintf(stderr, "Usage: omarchy-hyprland-monitor-internal {on|off|toggle|recover}\n");
+    return 1;
+  }
+  const char *sub = argv[1];
+  const char *toggle = "internal-monitor-disable";
+  const char *mirror = "internal-monitor-mirror";
+
+  char flag_file[640], mirror_file[640], flag_dir[640];
+  snprintf(flag_dir, sizeof(flag_dir), "%s/.local/state/omarchy/toggles/hypr", get_home());
+  toggle_flag_path(toggle, flag_file, sizeof(flag_file));
+  toggle_flag_path(mirror, mirror_file, sizeof(mirror_file));
+
+  if (strcmp(sub, "recover") == 0) {
+    if (external_active()) return 0;
+    if (!file_exists(flag_file)) return 0;
+    char *t_off[] = {"omarchy-hyprland-toggle", (char *)toggle, "off", NULL};
+    run_cmd_capture(t_off, NULL, 0);
+    wake_dpms();
+    return 0;
+  }
+
+  bool is_toggle = (strcmp(sub, "toggle") == 0);
+  bool want_on = (strcmp(sub, "on") == 0) || (is_toggle && file_exists(flag_file));
+  bool want_off = (strcmp(sub, "off") == 0) || (is_toggle && !file_exists(flag_file));
+
+  if (want_on) {
+    if (file_exists(flag_file)) {
+      char *t_off[] = {"omarchy-hyprland-toggle", (char *)toggle, "off", NULL};
+      run_cmd_capture(t_off, NULL, 0);
+      notify_i18n("monitor.laptopEnabled");
+    }
+    wake_dpms();
+    return 0;
+  }
+
+  if (want_off) {
+    char internal[128] = "";
+    char *get_lap[] = {"omarchy-hyprland-monitor-laptop", NULL};
+    run_cmd_capture(get_lap, internal, sizeof(internal));
+    if (!internal[0]) {
+      notify_i18n("monitor.noLaptopDisplay");
+      return 1;
+    }
+    if (!valid_connector(internal)) {
+      notify_i18n("monitor.unsafeName");
+      return 1;
+    }
+    if (!external_active()) {
+      notify_i18n("monitor.onlyDisplay");
+      return 1;
+    }
+    if (!file_exists(flag_file) && !file_exists(mirror_file)) {
+      mkdir_p(flag_dir);
+      FILE *fp = fopen(flag_file, "w");
+      if (fp) {
+        fprintf(fp, "hl.monitor({ output = \"%s\", disabled = true })\n", internal);
+        fclose(fp);
+      }
+      notify_i18n("monitor.laptopDisabled");
+      char *r[] = {"omarchy-restart-hyprctl", NULL};
+      run_cmd_capture(r, NULL, 0);
+    }
+    return 0;
+  }
+
+  fprintf(stderr, "Usage: omarchy-hyprland-monitor-internal {on|off|toggle|recover}\n");
+  return 1;
+}
