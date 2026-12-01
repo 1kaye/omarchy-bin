@@ -9,6 +9,7 @@ TOOLS := \
 	omarchy-brightness-display-apple \
 	omarchy-brightness-display-ddc \
 	omarchy-cmd-present \
+	omarchy-crash-watch \
 	omarchy-display-text-size \
 	omarchy-drive-automount \
 	omarchy-drive-unlock \
@@ -37,12 +38,15 @@ TOOLS := \
 	omarchy-hyprland-toggle-disabled \
 	omarchy-hyprland-toggle-enabled \
 	omarchy-idle-screensaver \
+	omarchy-launch-shell \
 	omarchy-monitor-state \
+	omarchy-notification-wait \
 	omarchy-osd \
 	omarchy-restart-hyprctl \
 	omarchy-system-lid-inhibit \
 	omarchy-system-sleep-lock \
-	omarchy-system-sleep-monitor
+	omarchy-system-sleep-monitor \
+	omarchy-toggle-enabled
 
 .PHONY: all clean $(TOOLS)
 

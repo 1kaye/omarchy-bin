@@ -1,9 +1,11 @@
 #define _GNU_SOURCE
+#include <ctype.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -218,6 +220,169 @@ static void recover_modeless(void) {
   _exit(0);
 }
 
+/* ---------- Raw system D-Bus watcher for logind (replaces gdbus monitor) ---------- */
+
+static void db_pad(uint8_t *b, size_t *pos, size_t align) {
+  while ((*pos % align) != 0) b[(*pos)++] = 0;
+}
+
+static void db_u32(uint8_t *b, size_t *pos, uint32_t v) {
+  db_pad(b, pos, 4);
+  memcpy(b + *pos, &v, 4);
+  *pos += 4;
+}
+
+static void db_str(uint8_t *b, size_t *pos, const char *s) {
+  uint32_t len = (uint32_t)strlen(s);
+  db_u32(b, pos, len);
+  memcpy(b + *pos, s, len + 1);
+  *pos += len + 1;
+}
+
+static void db_hdr_str(uint8_t *b, size_t *pos, uint8_t code, char sig_char,
+                       const char *val) {
+  db_pad(b, pos, 8);
+  b[(*pos)++] = code;
+  b[(*pos)++] = 1;
+  b[(*pos)++] = (uint8_t)sig_char;
+  b[(*pos)++] = 0;
+  if (sig_char == 'g') {
+    uint8_t len = (uint8_t)strlen(val);
+    b[(*pos)++] = len;
+    memcpy(b + *pos, val, len + 1);
+    *pos += len + 1;
+  } else {
+    db_str(b, pos, val);
+  }
+}
+
+static bool db_write_all(int fd, const void *data, size_t len) {
+  const uint8_t *p = data;
+  while (len > 0) {
+    ssize_t n = write(fd, p, len);
+    if (n <= 0) {
+      if (n < 0 && errno == EINTR) continue;
+      return false;
+    }
+    p += n;
+    len -= (size_t)n;
+  }
+  return true;
+}
+
+static bool db_read_crlf(int fd, char *out, size_t out_sz) {
+  size_t pos = 0;
+  while (pos + 1 < out_sz) {
+    char c;
+    ssize_t n = read(fd, &c, 1);
+    if (n <= 0) {
+      if (n < 0 && errno == EINTR) continue;
+      return false;
+    }
+    out[pos++] = c;
+    if (pos >= 2 && out[pos - 2] == '\r' && out[pos - 1] == '\n') {
+      out[pos] = '\0';
+      return true;
+    }
+  }
+  return false;
+}
+
+static int db_connect_system(void) {
+  int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  if (fd < 0) return -1;
+
+  struct sockaddr_un sa;
+  memset(&sa, 0, sizeof(sa));
+  sa.sun_family = AF_UNIX;
+  snprintf(sa.sun_path, sizeof(sa.sun_path), "/run/dbus/system_bus_socket");
+  if (connect(fd, (struct sockaddr *)&sa, sizeof(sa)) < 0) {
+    close(fd);
+    return -1;
+  }
+
+  char uid_dec[32], uid_hex[64];
+  snprintf(uid_dec, sizeof(uid_dec), "%u", (unsigned)getuid());
+  size_t hi = 0;
+  for (size_t i = 0; uid_dec[i]; i++) {
+    hi += (size_t)snprintf(uid_hex + hi, sizeof(uid_hex) - hi, "%02x",
+                           (unsigned char)uid_dec[i]);
+  }
+  char auth[128], resp[256];
+  auth[0] = '\0';
+  int alen = snprintf(auth + 1, sizeof(auth) - 1, "AUTH EXTERNAL %s\r\n", uid_hex);
+  if (!db_write_all(fd, auth, (size_t)(alen + 1)) ||
+      !db_read_crlf(fd, resp, sizeof(resp)) || strncmp(resp, "OK ", 3) != 0 ||
+      !db_write_all(fd, "BEGIN\r\n", 7)) {
+    close(fd);
+    return -1;
+  }
+  return fd;
+}
+
+static uint32_t db_send_call(int fd, uint32_t *serial_ctr, const char *dest,
+                             const char *path, const char *iface,
+                             const char *member, const char *sig,
+                             const uint8_t *body, size_t body_len) {
+  uint8_t hdr[1024];
+  uint32_t serial = (*serial_ctr)++;
+  size_t pos = 16;
+
+  db_hdr_str(hdr, &pos, 1, 'o', path);
+  db_hdr_str(hdr, &pos, 2, 's', iface);
+  db_hdr_str(hdr, &pos, 3, 's', member);
+  db_hdr_str(hdr, &pos, 6, 's', dest);
+  if (sig && sig[0]) db_hdr_str(hdr, &pos, 8, 'g', sig);
+
+  uint32_t flen = (uint32_t)(pos - 16);
+  db_pad(hdr, &pos, 8);
+
+  hdr[0] = 'l';
+  hdr[1] = 1;
+  hdr[2] = 0;
+  hdr[3] = 1;
+  uint32_t blen = (uint32_t)body_len;
+  memcpy(hdr + 4, &blen, 4);
+  memcpy(hdr + 8, &serial, 4);
+  memcpy(hdr + 12, &flen, 4);
+
+  if (!db_write_all(fd, hdr, pos)) return 0;
+  if (body_len > 0 && !db_write_all(fd, body, body_len)) return 0;
+  return serial;
+}
+
+static bool db_add_match(int fd, uint32_t *serial_ctr, const char *rule) {
+  uint8_t body[512];
+  size_t pos = 0;
+  db_str(body, &pos, rule);
+  return db_send_call(fd, serial_ctr, "org.freedesktop.DBus",
+                      "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                      "AddMatch", "s", body, pos) != 0;
+}
+
+static bool db_read_str(const uint8_t *body, size_t blen, size_t *pos,
+                        const char **out_s, uint32_t *out_len) {
+  *pos = (*pos + 3u) & ~3u;
+  if (*pos + 4 > blen) return false;
+  uint32_t len = 0;
+  memcpy(&len, body + *pos, 4);
+  *pos += 4;
+  if (*pos + len + 1 > blen) return false;
+  *out_s = (const char *)(body + *pos);
+  if (out_len) *out_len = len;
+  *pos += len + 1;
+  return true;
+}
+
+static bool bytes_contain(const uint8_t *hay, size_t hlen, const char *needle) {
+  size_t nlen = strlen(needle);
+  if (nlen == 0 || nlen > hlen) return false;
+  for (size_t i = 0; i + nlen <= hlen; i++) {
+    if (memcmp(hay + i, needle, nlen) == 0) return true;
+  }
+  return false;
+}
+
 static void watch_logind_events(void) {
   setpgid(0, 0);
   struct sigaction lsa;
@@ -232,35 +397,55 @@ static void watch_logind_events(void) {
   bool reconnecting = false;
   time_t next_sync = mono_seconds() + backstop_seconds;
 
+  size_t rcap = 16384;
+  uint8_t *rbuf = malloc(rcap);
+  if (!rbuf) _exit(1);
+
   while (logind_running) {
-    int pfd[2];
-    if (pipe(pfd) < 0) {
+    int dfd = db_connect_system();
+    if (dfd < 0) {
+      reconnecting = true;
       sleep((unsigned int)backoff);
+      backoff = backoff * 2 > 60 ? 60 : backoff * 2;
       continue;
     }
-    fcntl(pfd[0], F_SETFD, FD_CLOEXEC);
-    fcntl(pfd[1], F_SETFD, FD_CLOEXEC);
 
-    pid_t gdbus_pid = fork();
-    if (gdbus_pid == 0) {
-      signal(SIGTERM, SIG_DFL);
-      signal(SIGINT, SIG_DFL);
-      int devnull = open("/dev/null", O_RDWR);
-      if (devnull >= 0) {
-        dup2(devnull, STDIN_FILENO);
-        dup2(devnull, STDERR_FILENO);
-        if (devnull > STDERR_FILENO) close(devnull);
-      }
-      dup2(pfd[1], STDOUT_FILENO);
-      close(pfd[0]);
-      close(pfd[1]);
-      setenv("LC_ALL", "C", 1);
-      execlp("gdbus", "gdbus", "monitor", "--system", "--dest",
-             "org.freedesktop.login1", "--object-path",
-             "/org/freedesktop/login1", (char *)NULL);
-      _exit(127);
+    uint32_t serial_ctr = 1;
+    bool ok = db_send_call(dfd, &serial_ctr, "org.freedesktop.DBus",
+                           "/org/freedesktop/DBus", "org.freedesktop.DBus",
+                           "Hello", NULL, NULL, 0) != 0;
+    ok = ok && db_add_match(dfd, &serial_ctr,
+                            "type='signal',sender='org.freedesktop.login1',"
+                            "path='/org/freedesktop/login1',"
+                            "interface='org.freedesktop.DBus.Properties',"
+                            "member='PropertiesChanged'");
+    ok = ok && db_add_match(dfd, &serial_ctr,
+                            "type='signal',sender='org.freedesktop.login1',"
+                            "path='/org/freedesktop/login1',"
+                            "interface='org.freedesktop.login1.Manager',"
+                            "member='PrepareForSleep'");
+    ok = ok && db_add_match(dfd, &serial_ctr,
+                            "type='signal',sender='org.freedesktop.DBus',"
+                            "path='/org/freedesktop/DBus',"
+                            "interface='org.freedesktop.DBus',"
+                            "member='NameOwnerChanged',arg0='org.freedesktop.login1'");
+
+    uint8_t gno_body[64];
+    size_t gno_pos = 0;
+    db_str(gno_body, &gno_pos, "org.freedesktop.login1");
+    uint32_t gno_serial = ok ? db_send_call(dfd, &serial_ctr, "org.freedesktop.DBus",
+                                            "/org/freedesktop/DBus",
+                                            "org.freedesktop.DBus", "GetNameOwner",
+                                            "s", gno_body, gno_pos)
+                             : 0;
+
+    if (!ok || !gno_serial) {
+      close(dfd);
+      reconnecting = true;
+      sleep((unsigned int)backoff);
+      backoff = backoff * 2 > 60 ? 60 : backoff * 2;
+      continue;
     }
-    close(pfd[1]);
 
     if (reconnecting) {
       spawn_sync_clamshell_once();
@@ -268,15 +453,12 @@ static void watch_logind_events(void) {
     }
 
     char owner[128] = "";
-    char rbuf[4096];
     size_t rlen = 0;
 
     while (logind_running) {
       child_exited = 0;
       int st;
-      pid_t rp;
-      while ((rp = waitpid(-1, &st, WNOHANG)) > 0) {
-        if (rp == gdbus_pid) gdbus_pid = -1;
+      while (waitpid(-1, &st, WNOHANG) > 0) {
       }
 
       time_t now = mono_seconds();
@@ -287,7 +469,7 @@ static void watch_logind_events(void) {
         remaining = backstop_seconds;
       }
 
-      struct pollfd pf = {.fd = pfd[0], .events = POLLIN};
+      struct pollfd pf = {.fd = dfd, .events = POLLIN};
       int pr = poll(&pf, 1, (int)(remaining * 1000));
       if (pr < 0) {
         if (errno == EINTR) continue;
@@ -295,47 +477,137 @@ static void watch_logind_events(void) {
       }
       if (pr == 0) continue;
 
-      ssize_t n = read(pfd[0], rbuf + rlen, sizeof(rbuf) - 1 - rlen);
-      if (n <= 0) break;
+      if (rlen + 4096 > rcap) {
+        if (rcap >= 262144) break;
+        rcap *= 2;
+        uint8_t *nb = realloc(rbuf, rcap);
+        if (!nb) break;
+        rbuf = nb;
+      }
+      ssize_t n = read(dfd, rbuf + rlen, rcap - rlen);
+      if (n <= 0) {
+        if (n < 0 && errno == EINTR) continue;
+        break;
+      }
       rlen += (size_t)n;
-      rbuf[rlen] = '\0';
 
-      char *line_start = rbuf;
-      char *nl;
-      while ((nl = strchr(line_start, '\n')) != NULL) {
-        *nl = '\0';
-        if ((strstr(line_start, "org.freedesktop.DBus.Properties.PropertiesChanged") &&
-             strstr(line_start, "'LidClosed'")) ||
-            strstr(line_start, "org.freedesktop.login1.Manager.PrepareForSleep (false,")) {
-          backoff = 1;
-          next_sync = mono_seconds() + backstop_seconds;
-          retry_clamshell_sync(false);
-        } else {
-          const char *prefix = "The name org.freedesktop.login1 is owned by ";
-          if (strncmp(line_start, prefix, strlen(prefix)) == 0) {
+      size_t off = 0;
+      while (rlen - off >= 16) {
+        const uint8_t *m = rbuf + off;
+        if (m[0] != 'l') {
+          off = rlen;
+          break;
+        }
+        uint8_t mtype = m[1];
+        uint32_t blen = 0, flen = 0;
+        memcpy(&blen, m + 4, 4);
+        memcpy(&flen, m + 12, 4);
+        size_t padded_f = (flen + 7u) & ~7u;
+        size_t mlen = 16u + padded_f + blen;
+        if (mlen > 262144) {
+          off = rlen;
+          break;
+        }
+        if (rlen - off < mlen) break;
+
+        char iface[128] = "", member[128] = "";
+        uint32_t reply_serial = 0;
+        const uint8_t *fbuf = m + 16;
+        size_t fpos = 0;
+        while (fpos + 4 <= flen) {
+          fpos = (fpos + 7u) & ~7u;
+          if (fpos + 4 > flen) break;
+          uint8_t code = fbuf[fpos++];
+          uint8_t slen = fbuf[fpos++];
+          if (fpos + slen + 1 > flen) break;
+          char sig = (char)fbuf[fpos];
+          fpos += slen + 1;
+          if (sig == 's' || sig == 'o') {
+            fpos = (fpos + 3u) & ~3u;
+            if (fpos + 4 > flen) break;
+            uint32_t vlen = 0;
+            memcpy(&vlen, fbuf + fpos, 4);
+            fpos += 4;
+            if (fpos + vlen + 1 > flen) break;
+            if (code == 2) snprintf(iface, sizeof(iface), "%.*s", (int)vlen, (const char *)(fbuf + fpos));
+            else if (code == 3) snprintf(member, sizeof(member), "%.*s", (int)vlen, (const char *)(fbuf + fpos));
+            fpos += vlen + 1;
+          } else if (sig == 'u') {
+            fpos = (fpos + 3u) & ~3u;
+            if (fpos + 4 > flen) break;
+            uint32_t v = 0;
+            memcpy(&v, fbuf + fpos, 4);
+            if (code == 5) reply_serial = v;
+            fpos += 4;
+          } else if (sig == 'g') {
+            if (fpos + 1 > flen) break;
+            uint8_t vlen = fbuf[fpos++];
+            if (fpos + vlen + 1 > flen) break;
+            fpos += vlen + 1;
+          } else {
+            break;
+          }
+        }
+
+        const uint8_t *body = m + 16 + padded_f;
+        size_t bpos = 0;
+
+        if (mtype == 2 && reply_serial == gno_serial) {
+          const char *ow = NULL;
+          uint32_t owlen = 0;
+          if (db_read_str(body, blen, &bpos, &ow, &owlen)) {
             backoff = 1;
-            const char *new_owner = strrchr(line_start, ' ');
-            new_owner = new_owner ? new_owner + 1 : "";
-            if (reconnecting || (owner[0] != '\0' && strcmp(new_owner, owner) != 0)) {
+            if (reconnecting) {
               reconnecting = false;
               next_sync = mono_seconds() + backstop_seconds;
               retry_clamshell_sync(false);
             }
-            snprintf(owner, sizeof(owner), "%s", new_owner);
+            snprintf(owner, sizeof(owner), "%.*s", (int)owlen, ow);
+          }
+        } else if (mtype == 4) {
+          if (strcmp(iface, "org.freedesktop.DBus.Properties") == 0 &&
+              strcmp(member, "PropertiesChanged") == 0 &&
+              bytes_contain(body, blen, "LidClosed")) {
+            backoff = 1;
+            next_sync = mono_seconds() + backstop_seconds;
+            retry_clamshell_sync(false);
+          } else if (strcmp(iface, "org.freedesktop.login1.Manager") == 0 &&
+                     strcmp(member, "PrepareForSleep") == 0 && blen >= 4) {
+            uint32_t sleeping = 1;
+            memcpy(&sleeping, body, 4);
+            if (sleeping == 0) {
+              backoff = 1;
+              next_sync = mono_seconds() + backstop_seconds;
+              retry_clamshell_sync(false);
+            }
+          } else if (strcmp(iface, "org.freedesktop.DBus") == 0 &&
+                     strcmp(member, "NameOwnerChanged") == 0) {
+            const char *nm = NULL, *oo = NULL, *no = NULL;
+            uint32_t nmlen = 0, nolen = 0;
+            if (db_read_str(body, blen, &bpos, &nm, &nmlen) &&
+                db_read_str(body, blen, &bpos, &oo, NULL) &&
+                db_read_str(body, blen, &bpos, &no, &nolen) &&
+                strcmp(nm, "org.freedesktop.login1") == 0 && nolen > 0) {
+              backoff = 1;
+              if (reconnecting || (owner[0] != '\0' && strcmp(no, owner) != 0)) {
+                reconnecting = false;
+                next_sync = mono_seconds() + backstop_seconds;
+                retry_clamshell_sync(false);
+              }
+              snprintf(owner, sizeof(owner), "%.*s", (int)nolen, no);
+            }
           }
         }
-        line_start = nl + 1;
+
+        off += mlen;
       }
-      rlen = strlen(line_start);
-      if (rlen > 0 && line_start != rbuf) memmove(rbuf, line_start, rlen);
-      if (rlen >= sizeof(rbuf) - 1) rlen = 0;
+      if (off > 0) {
+        rlen -= off;
+        if (rlen > 0) memmove(rbuf, rbuf + off, rlen);
+      }
     }
 
-    close(pfd[0]);
-    if (gdbus_pid > 0) {
-      kill(gdbus_pid, SIGTERM);
-      waitpid(gdbus_pid, NULL, 0);
-    }
+    close(dfd);
     if (!logind_running) break;
 
     reconnecting = true;
@@ -343,6 +615,7 @@ static void watch_logind_events(void) {
     backoff = backoff * 2 > 60 ? 60 : backoff * 2;
   }
 
+  free(rbuf);
   signal(SIGTERM, SIG_IGN);
   signal(SIGINT, SIG_IGN);
   kill(-getpid(), SIGTERM);

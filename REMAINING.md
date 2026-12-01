@@ -2,16 +2,18 @@
 
 Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/src/`.
 
-- **Total upstream:** 671
-- **Rewritten in C:** 37
-- **Remaining:** 634
+- **Total upstream (`/usr/share/omarchy/bin`):** 671
+- **Rewritten in C (`/usr/share/omarchy/bin`):** 41
+- **Extra shell service rewrites:** 1 (`omarchy-idle-screensaver`)
+- **Remaining:** 630
 
-## Already Rewritten (37)
+## Already Rewritten (42)
 
 - [x] `omarchy-brightness-display`
 - [x] `omarchy-brightness-display-apple`
 - [x] `omarchy-brightness-display-ddc`
 - [x] `omarchy-cmd-present`
+- [x] `omarchy-crash-watch`
 - [x] `omarchy-display-text-size`
 - [x] `omarchy-drive-automount`
 - [x] `omarchy-drive-unlock`
@@ -39,14 +41,18 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [x] `omarchy-hyprland-toggle`
 - [x] `omarchy-hyprland-toggle-disabled`
 - [x] `omarchy-hyprland-toggle-enabled`
+- [x] `omarchy-idle-screensaver` *(shell service)*
+- [x] `omarchy-launch-shell`
 - [x] `omarchy-monitor-state`
+- [x] `omarchy-notification-wait`
 - [x] `omarchy-osd`
 - [x] `omarchy-restart-hyprctl`
 - [x] `omarchy-system-lid-inhibit`
 - [x] `omarchy-system-sleep-lock`
 - [x] `omarchy-system-sleep-monitor`
+- [x] `omarchy-toggle-enabled`
 
-## Not Rewritten Yet (634)
+## Not Rewritten Yet (630)
 
 ### `omarchy` (1)
 
@@ -219,10 +225,9 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-cmd-missing`
 - [ ] `omarchy-cmd-terminal-cwd`
 
-### `omarchy-crash` (2)
+### `omarchy-crash` (1)
 
 - [ ] `omarchy-crash-mute`
-- [ ] `omarchy-crash-watch`
 
 ### `omarchy-default` (7)
 
@@ -478,7 +483,7 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 
 - [ ] `omarchy-language`
 
-### `omarchy-launch` (28)
+### `omarchy-launch` (27)
 
 - [ ] `omarchy-launch-1password`
 - [ ] `omarchy-launch-about`
@@ -499,7 +504,6 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-launch-or-focus-tui`
 - [ ] `omarchy-launch-or-focus-webapp`
 - [ ] `omarchy-launch-screensaver`
-- [ ] `omarchy-launch-shell`
 - [ ] `omarchy-launch-signal`
 - [ ] `omarchy-launch-spotify`
 - [ ] `omarchy-launch-terminal`
@@ -568,13 +572,12 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-network-wifi`
 - [ ] `omarchy-network-wifi-connected`
 
-### `omarchy-notification` (6)
+### `omarchy-notification` (5)
 
 - [ ] `omarchy-notification-battery`
 - [ ] `omarchy-notification-dismiss`
 - [ ] `omarchy-notification-send`
 - [ ] `omarchy-notification-time`
-- [ ] `omarchy-notification-wait`
 - [ ] `omarchy-notification-weather`
 
 ### `omarchy-openclaw` (1)
@@ -848,13 +851,12 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [ ] `omarchy-theme-switcher`
 - [ ] `omarchy-theme-update`
 
-### `omarchy-toggle` (16)
+### `omarchy-toggle` (15)
 
 - [ ] `omarchy-toggle`
 - [ ] `omarchy-toggle-animations`
 - [ ] `omarchy-toggle-bar`
 - [ ] `omarchy-toggle-crash-capture`
-- [ ] `omarchy-toggle-enabled`
 - [ ] `omarchy-toggle-fullscreen-desktop`
 - [ ] `omarchy-toggle-hybrid-gpu`
 - [ ] `omarchy-toggle-idle`
