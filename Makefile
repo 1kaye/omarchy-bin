@@ -1,7 +1,8 @@
 CC      := musl-gcc
-CFLAGS  := -static -Os -s -Wall -Wextra
+CFLAGS  := -static -Os -s -Wall -Wextra -Isrc
 LDFLAGS := -lm
 BINDIR  := $(HOME)/.local/bin
+SRCDIR  := src
 
 TOOLS := \
 	omarchy-brightness-display \
@@ -46,7 +47,7 @@ TOOLS := \
 
 all: $(TOOLS)
 
-$(TOOLS): %: %.c common.h
+$(TOOLS): %: $(SRCDIR)/%.c $(SRCDIR)/common.h
 	@mkdir -p "$(BINDIR)"
 	$(CC) $(CFLAGS) $< -o "$(BINDIR)/$@.new" $(LDFLAGS)
 	@mv -f "$(BINDIR)/$@.new" "$(BINDIR)/$@"

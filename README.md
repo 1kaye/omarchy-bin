@@ -23,7 +23,7 @@ So I rewrote them in C and statically linked them with `musl-gcc`.
 
 ## Structure
 
-Every tool is its own standalone `.c` file matching `/usr/share/omarchy/bin/` 1-to-1, plus a shared [`common.h`](common.h) and [`Makefile`](Makefile).
+Every tool is its own standalone `.c` file under [`src/`](src/) matching `/usr/share/omarchy/bin/` 1-to-1, plus a shared [`src/common.h`](src/common.h) and [`Makefile`](Makefile).
 That way when `omarchy update` changes a single upstream script, you can update or delete just that one binary without breaking anything else.
 
 - **Rewritten so far:** 37 / 671

@@ -1,6 +1,6 @@
 # Remaining `/usr/share/omarchy/bin` Scripts
 
-Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/`.
+Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/src/`.
 
 - **Total upstream:** 671
 - **Rewritten in C:** 37
