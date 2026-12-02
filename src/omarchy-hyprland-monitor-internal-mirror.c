@@ -10,6 +10,20 @@ static bool file_nonempty(const char *path) {
   return stat(path, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0;
 }
 
+/* Upstream quickshell (Qt6 QWaylandWindow::setGeometry) can segfault when a
+ * mapped XDG popup/panel (such as omarchy.monitor) is mid-configure while an
+ * external output is torn down into mirror mode, which in turn can trigger a
+ * cascading Hyprland abort in titlebars.so during CLayerSurface::onUnmap.
+ * Dismiss open shell popups and wait out PopupCard's 120ms close animation
+ * before reloading Hyprland to switch monitor mirror state. */
+static void dismiss_popups_before_reload(void) {
+  char *m[] = {"omarchy-shell", "-q", "omarchy.monitor", "close", NULL};
+  char *menu[] = {"omarchy-shell", "-q", "omarchy.menu", "close", NULL};
+  run_cmd_alloc(m, 1000, false, NULL);
+  run_cmd_alloc(menu, 1000, false, NULL);
+  usleep(250000);
+}
+
 int main(int argc, char **argv) {
   if (argc < 2) {
     fprintf(stderr, "Usage: omarchy-hyprland-monitor-internal-mirror {on|off|toggle|recover}\n");
@@ -38,6 +52,7 @@ int main(int argc, char **argv) {
 
   if (want_off) {
     if (file_exists(flag_file)) {
+      dismiss_popups_before_reload();
       char *t_off[] = {"omarchy-hyprland-toggle", (char *)toggle, "off", NULL};
       run_cmd_capture(t_off, NULL, 0);
     }
@@ -110,9 +125,11 @@ int main(int argc, char **argv) {
         return 1;
       }
 
+      dismiss_popups_before_reload();
       char *r[] = {"omarchy-restart-hyprctl", NULL};
       run_cmd_capture(r, NULL, 0);
     } else if (had_disable) {
+      dismiss_popups_before_reload();
       char *r[] = {"omarchy-restart-hyprctl", NULL};
       run_cmd_capture(r, NULL, 0);
     }
