@@ -26,11 +26,13 @@ So I rewrote them in C and statically linked them with `musl-gcc`.
 
 ## Structure
 
-Every tool is its own standalone `.c` file under [`src/`](src/) matching `/usr/share/omarchy/bin/` 1-to-1, plus a shared [`src/common.h`](src/common.h) and [`Makefile`](Makefile).
+- [`src/`](src/) holds standalone 1-to-1 `.c` rewrites matching `/usr/share/omarchy/bin/` scripts, plus a shared [`src/common.h`](src/common.h) and [`Makefile`](Makefile).
+- [`custom/`](custom/) holds non-`/usr/share/omarchy/bin/` C tools (shell service rewrites and custom Hyprland helpers).
+
 That way when `omarchy update` changes a single upstream script, you can update or delete just that one binary without breaking anything else.
 
-- **Rewritten so far:** 56 `/usr/share/omarchy/bin` scripts + 1 shell service (`screensaver.py`) = **57 upstream rewrites**
-- **Custom Hyprland helpers (non-upstream `bin`):** 1 (`full-width-toggle` — `colresize`-based `SUPER + ALT + F` toggle in `scrolling` workspaces so left/right navigation stays unlocked)
+- **Rewritten `/usr/share/omarchy/bin` scripts (`src/`):** 114
+- **Non-`bin` C tools (`custom/`):** 5 (`omarchy-idle-screensaver` + 3× `omarchy-clipboard-*` shell helpers + `full-width-toggle` Hyprland helper)
 - **Not rewritten yet:** see [`REMAINING.md`](REMAINING.md)
 
 ## Build & Install
@@ -125,7 +127,17 @@ And restart the shell:
 omarchy restart shell
 ```
 
-### 4. Custom Hyprland helper: `full-width-toggle` (`SUPER + ALT + F`)
+### 4. Clipboard `wl-paste` watcher helpers (`omarchy.clipboard` plugin)
+
+Clone the built-in clipboard plugin so `wl-paste --watch` runs static C instead of `bash` + `perl` + `python3`:
+
+```bash
+omarchy plugin clone omarchy.clipboard
+```
+
+Then in **`~/.config/omarchy/plugins/<username>.clipboard/Clipboard.qml`**, point `captureScript`, `persistScript`, and `sweepScript` at `~/.local/bin/omarchy-clipboard-{capture,persist,sweep}`, and restart the shell (`omarchy restart shell`).
+
+### 5. Custom Hyprland helper: `full-width-toggle` (`SUPER + ALT + F`)
 
 Unlike the 1-to-1 `/usr/share/omarchy/bin` rewrites above, `full-width-toggle` is a **custom Hyprland helper** (upstream Omarchy binds `SUPER + ALT + F` directly to `hl.dsp.window.fullscreen({ mode = "maximized" })`, which locks focus movement in `scrolling` mode).
 

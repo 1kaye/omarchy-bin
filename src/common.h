@@ -7,6 +7,8 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <fnmatch.h>
+#include <limits.h>
+#include <libgen.h>
 #include <math.h>
 #include <poll.h>
 #include <signal.h>
@@ -70,7 +72,7 @@ static inline bool path_exists(const char *path) {
 }
 
 static inline void mkdir_p(const char *dir) {
-  char tmp[768];
+  char tmp[PATH_MAX];
   snprintf(tmp, sizeof(tmp), "%s", dir);
   size_t len = strlen(tmp);
   if (len == 0) return;
@@ -1006,6 +1008,202 @@ static inline void hypr_layout_current_mode(int opt_ws_id, int *out_ws_id,
   }
   if (!out[0] && tiled[0]) snprintf(out, sz, "%s", tiled);
   if (!out[0]) snprintf(out, sz, "dwindle");
+}
+
+static inline void omarchy_dir(char *out, size_t sz) {
+  const char *p = getenv("OMARCHY_PATH");
+  snprintf(out, sz, "%s", (p && p[0]) ? p : "/usr/share/omarchy");
+}
+
+static inline void xdg_config_home(char *out, size_t sz) {
+  const char *p = getenv("XDG_CONFIG_HOME");
+  if (p && p[0]) snprintf(out, sz, "%s", p);
+  else snprintf(out, sz, "%s/.config", get_home());
+}
+
+static inline void xdg_data_home(char *out, size_t sz) {
+  const char *p = getenv("XDG_DATA_HOME");
+  if (p && p[0]) snprintf(out, sz, "%s", p);
+  else snprintf(out, sz, "%s/.local/share", get_home());
+}
+
+static inline void runtime_dir(char *out, size_t sz) {
+  const char *p = getenv("XDG_RUNTIME_DIR");
+  if (p && p[0]) snprintf(out, sz, "%s", p);
+  else snprintf(out, sz, "/run/user/%u", (unsigned)getuid());
+}
+
+static inline char *read_file_alloc(const char *path, size_t *out_len) {
+  int fd = open(path, O_RDONLY);
+  if (fd < 0) return NULL;
+  size_t cap = 4096, len = 0;
+  struct stat st;
+  if (fstat(fd, &st) == 0 && st.st_size > 0 && st.st_size < 64 * 1024 * 1024) {
+    cap = (size_t)st.st_size + 1;
+  }
+  char *buf = malloc(cap);
+  if (!buf) {
+    close(fd);
+    return NULL;
+  }
+  while (true) {
+    if (len + 4096 >= cap) {
+      if (cap >= 64 * 1024 * 1024) break;
+      size_t ncap = cap * 2;
+      char *nb = realloc(buf, ncap);
+      if (!nb) {
+        free(buf);
+        close(fd);
+        return NULL;
+      }
+      buf = nb;
+      cap = ncap;
+    }
+    ssize_t n = read(fd, buf + len, cap - 1 - len);
+    if (n > 0) len += (size_t)n;
+    else if (n == 0) break;
+    else if (errno != EINTR) {
+      free(buf);
+      close(fd);
+      return NULL;
+    }
+  }
+  close(fd);
+  buf[len] = '\0';
+  if (out_len) *out_len = len;
+  return buf;
+}
+
+static inline bool write_file_atomic(const char *path, const char *data,
+                                     size_t len, mode_t mode) {
+  const char *slash = strrchr(path, '/');
+  char dir[PATH_MAX];
+  if (slash && slash > path) {
+    size_t dlen = (size_t)(slash - path);
+    if (dlen >= sizeof(dir)) return false;
+    memcpy(dir, path, dlen);
+    dir[dlen] = '\0';
+    mkdir_p(dir);
+  }
+  char tmp[PATH_MAX];
+  int n = snprintf(tmp, sizeof(tmp), "%s.tmp.XXXXXX", path);
+  if (n < 0 || (size_t)n >= sizeof(tmp)) return false;
+  int fd = mkstemp(tmp);
+  if (fd < 0) return false;
+
+  size_t off = 0;
+  bool ok = true;
+  while (off < len) {
+    ssize_t w = write(fd, data + off, len - off);
+    if (w <= 0) {
+      if (w < 0 && errno == EINTR) continue;
+      ok = false;
+      break;
+    }
+    off += (size_t)w;
+  }
+  if (ok) {
+    fchmod(fd, mode);
+    fsync(fd);
+  }
+  close(fd);
+  if (!ok || rename(tmp, path) < 0) {
+    unlink(tmp);
+    return false;
+  }
+  return true;
+}
+
+/* Run argv inheriting stdio and return child exit status. */
+static inline int run_cmd_status(char *const argv[]) {
+  pid_t pid = fork();
+  if (pid < 0) return 127;
+  if (pid == 0) {
+    execvp(argv[0], argv);
+    _exit(127);
+  }
+  int status = 0;
+  while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {
+  }
+  if (WIFEXITED(status)) return WEXITSTATUS(status);
+  if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);
+  return 127;
+}
+
+/* Detach and exec argv in background via setsid(). */
+static inline pid_t spawn_detached(char *const argv[], bool silence_stdio) {
+  pid_t pid = fork();
+  if (pid != 0) return pid;
+  setsid();
+  if (silence_stdio) {
+    int devnull = open("/dev/null", O_RDWR);
+    if (devnull >= 0) {
+      dup2(devnull, STDIN_FILENO);
+      dup2(devnull, STDOUT_FILENO);
+      dup2(devnull, STDERR_FILENO);
+      if (devnull > STDERR_FILENO) close(devnull);
+    }
+  }
+  execvp(argv[0], argv);
+  _exit(127);
+}
+
+static inline bool proc_pid_uid(const char *pid_str, uid_t *out_uid) {
+  char path[288], buf[2048];
+  snprintf(path, sizeof(path), "/proc/%s/status", pid_str);
+  if (!read_small_file(path, buf, sizeof(buf))) return false;
+  const char *p = strstr(buf, "\nUid:");
+  if (!p) p = (strncmp(buf, "Uid:", 4) == 0) ? buf : NULL;
+  if (!p) return false;
+  unsigned long ruid = 0;
+  if (sscanf(p + (p == buf ? 4 : 5), "%lu", &ruid) == 1) {
+    *out_uid = (uid_t)ruid;
+    return true;
+  }
+  return false;
+}
+
+static inline int find_pids_by_comm(const char *const names[], int nnames,
+                                    bool filter_uid, uid_t uid_val,
+                                    pid_t *out, int max_out) {
+  DIR *d = opendir("/proc");
+  if (!d) return 0;
+  pid_t self = getpid();
+  int count = 0;
+  struct dirent *ent;
+  while ((ent = readdir(d)) != NULL) {
+    if (!is_numeric(ent->d_name)) continue;
+    pid_t pid = (pid_t)atoi(ent->d_name);
+    if (pid <= 1 || pid == self) continue;
+    char cpath[288], comm[128];
+    snprintf(cpath, sizeof(cpath), "/proc/%s/comm", ent->d_name);
+    if (!read_small_file(cpath, comm, sizeof(comm))) continue;
+    bool matched = false;
+    for (int i = 0; i < nnames; i++) {
+      if (strcmp(comm, names[i]) == 0) {
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) continue;
+    if (filter_uid) {
+      uid_t u = 0;
+      if (!proc_pid_uid(ent->d_name, &u) || u != uid_val) continue;
+    }
+    if (out && count < max_out) out[count] = pid;
+    count++;
+  }
+  closedir(d);
+  return count;
+}
+
+/* Signal matching processes; returns total processes matched. */
+static inline int signal_pids_by_comm(const char *const names[], int nnames,
+                                      bool filter_uid, uid_t uid_val, int sig) {
+  pid_t pids[256];
+  int n = find_pids_by_comm(names, nnames, filter_uid, uid_val, pids, 256);
+  for (int i = 0; i < n; i++) kill(pids[i], sig);
+  return n;
 }
 
 #endif

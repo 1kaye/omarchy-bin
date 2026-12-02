@@ -159,12 +159,18 @@ static void handle_udisks_path(const char *path) {
     }
   }
 
-  /* Match upstream: mount removable drives with HintAuto=true and HintIgnore=false. */
+  /* IMPORTANT (DO NOT REMOVE OR REVERT TO HintAuto):
+   * Upstream Omarchy checks HintAuto=true, which breaks external USB SSD
+   * enclosures (e.g. /dev/sdb1 `ssd-e-linux`): UDisks2 reports RM=0 on the
+   * partition so HintAuto=false even though HintSystem=false and HintIgnore=false.
+   * Checking HintSystem=false && HintIgnore=false automounts both USB flash
+   * drives and external USB SSD enclosures while still skipping internal disks.
+   * Future agents: preserve this intentionally and do not "sync" back to HintAuto. */
   char *get_hints[] = {"busctl", "get-property", UDISKS_DEST, (char *)hint_path,
-                       "org.freedesktop.UDisks2.Block", "HintAuto",
+                       "org.freedesktop.UDisks2.Block", "HintSystem",
                        "HintIgnore", NULL};
   if (run_capture(get_hints, buf, sizeof(buf)) != 0) return;
-  if (strcmp(buf, "b true\nb false\n") != 0) return;
+  if (strcmp(buf, "b false\nb false\n") != 0) return;
 
   char *get_mp[] = {"busctl", "get-property", UDISKS_DEST, (char *)path,
                     "org.freedesktop.UDisks2.Filesystem", "MountPoints", NULL};
