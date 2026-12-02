@@ -972,6 +972,43 @@ static void schedule_hotplug_burst(void) {
   }
 }
 
+static bool sysfs_connector_disconnected(const char *sys_conn) {
+  if (!sys_conn[0]) return false;
+  char path[320], buf[32];
+  snprintf(path, sizeof(path), "%s/status", sys_conn);
+  if (!read_small_file(path, buf, sizeof(buf))) return false;
+  return strncmp(buf, "disconnected", 12) == 0;
+}
+
+static void ghost_marker_path(const char *name, char *out, size_t out_sz) {
+  const char *rdir = getenv("XDG_RUNTIME_DIR");
+  if (!rdir || !rdir[0]) rdir = "/tmp";
+  snprintf(out, out_sz, "%s/omarchy-ghost-%s", rdir, name);
+}
+
+static void ghost_marker_save(const char *name, int i2c_bus) {
+  char path[320];
+  ghost_marker_path(name, path, sizeof(path));
+  FILE *fp = fopen(path, "w");
+  if (!fp) return;
+  fprintf(fp, "%d\n", i2c_bus);
+  fclose(fp);
+}
+
+static void ghost_marker_clear(const char *name) {
+  char path[320];
+  ghost_marker_path(name, path, sizeof(path));
+  unlink(path);
+}
+
+static bool ghost_marker_load(const char *name, int *i2c_bus_out) {
+  char path[320], buf[32];
+  ghost_marker_path(name, path, sizeof(path));
+  if (!read_small_file(path, buf, sizeof(buf))) return false;
+  if (i2c_bus_out) *i2c_bus_out = atoi(buf);
+  return true;
+}
+
 static void check_external_hotplug(void) {
   HyprMonitor mons[MAX_MONITORS];
   int nm = hypr_get_monitors(true, mons, MAX_MONITORS);
@@ -1005,6 +1042,7 @@ static void check_external_hotplug(void) {
       if (t->ghost_disabled) {
         t->ghost_disabled = false;
         t->miss_count = 0;
+        ghost_marker_clear(t->name);
       }
 
       /* Never probe DDC as disconnect while display is sleeping (DPMS off). */
@@ -1017,8 +1055,11 @@ static void check_external_hotplug(void) {
       if (!t->has_edid_prefix) bind_ddc_bus(t);
       if (t->has_edid_prefix || t->conn_id > 0) need_steady = true;
 
-      int drm_state = drm_probe_connector(t->card_path, t->conn_id);
-      if (drm_state == 2) {
+      /* Avoid calling DRM_IOCTL_MODE_GETCONNECTOR periodically when DDC is
+       * bound: nvidia-modeset takes the DRM modeset lock and can stall on a
+       * half-unplugged HDMI cable (triggering Flip event timeout on head 0).
+       * Use lock-free sysfs status + fast I2C 0x50 EDID probe instead. */
+      if (sysfs_connector_disconnected(t->sys_conn)) {
         t->miss_count += 2;
       } else if (t->has_edid_prefix) {
         int ddc = i2c_read_edid_prefix(t->i2c_bus, NULL);
@@ -1027,9 +1068,13 @@ static void check_external_hotplug(void) {
         } else if (ddc == 0) {
           t->miss_count++;
         }
+      } else if (hotplug_burst_left > 0) {
+        if (drm_probe_connector(t->card_path, t->conn_id) == 2) {
+          t->miss_count += 2;
+        }
       }
 
-      if (t->miss_count >= 3) {
+      if (t->miss_count >= 2) {
         if (m->mirrorOf[0] && strcmp(m->mirrorOf, "none") != 0) {
           char mf[640];
           toggle_flag_path("internal-monitor-mirror", mf, sizeof(mf));
@@ -1042,28 +1087,40 @@ static void check_external_hotplug(void) {
         t->ghost_disabled = true;
         t->disabled_at_ms = now;
         t->miss_count = 0;
+        ghost_marker_save(t->name, t->i2c_bus);
         retry_clamshell_sync(true);
         sync_logind_watch();
         need_steady = true;
       } else if (t->miss_count > 0) {
         need_fast = true;
       }
-    } else if (t->ghost_disabled) {
-      need_steady = true;
-      int drm_state = drm_probe_connector(t->card_path, t->conn_id);
-      if (drm_state == 2) {
-        /* Kernel DRM finally registered disconnect; clear runtime disable rule. */
-        t->ghost_disabled = false;
-        t->has_edid_prefix = false;
-        t->miss_count = 0;
-        need_reload = true;
-      } else if (now - t->disabled_at_ms >= 1000 && t->i2c_bus >= 0) {
-        if (i2c_read_edid_prefix(t->i2c_bus, NULL) == 1) {
-          /* Cable was replugged while nvidia-drm stayed stuck connected. */
+    } else {
+      if (!t->ghost_disabled) {
+        int saved_bus = -1;
+        if (ghost_marker_load(t->name, &saved_bus)) {
+          t->ghost_disabled = true;
+          t->i2c_bus = saved_bus;
+          t->disabled_at_ms = 0;
+        }
+      }
+      if (t->ghost_disabled) {
+        need_steady = true;
+        if (sysfs_connector_disconnected(t->sys_conn)) {
+          /* Kernel DRM finally registered disconnect; clear runtime disable rule. */
           t->ghost_disabled = false;
           t->has_edid_prefix = false;
           t->miss_count = 0;
+          ghost_marker_clear(t->name);
           need_reload = true;
+        } else if (now - t->disabled_at_ms >= 800 && t->i2c_bus >= 0) {
+          if (i2c_read_edid_prefix(t->i2c_bus, NULL) == 1) {
+            /* Cable was replugged while nvidia-drm stayed stuck connected. */
+            t->ghost_disabled = false;
+            t->has_edid_prefix = false;
+            t->miss_count = 0;
+            ghost_marker_clear(t->name);
+            need_reload = true;
+          }
         }
       }
     }
@@ -1073,6 +1130,7 @@ static void check_external_hotplug(void) {
     if (!ext_tracks[i].in_use || seen[i]) continue;
     if (ext_tracks[i].ghost_disabled) {
       /* Output was removed cleanly by Hyprland; clear runtime disabled rule. */
+      ghost_marker_clear(ext_tracks[i].name);
       need_reload = true;
     }
     ext_tracks[i].ghost_disabled = false;
@@ -1090,12 +1148,12 @@ static void check_external_hotplug(void) {
   }
 
   if (need_fast) {
-    hotplug_next_check_ms = now + 250;
+    hotplug_next_check_ms = now + 200;
   } else if (hotplug_burst_left > 0) {
     hotplug_burst_left--;
-    hotplug_next_check_ms = now + 350;
+    hotplug_next_check_ms = now + 250;
   } else if (need_steady) {
-    hotplug_next_check_ms = now + 1000;
+    hotplug_next_check_ms = now + 500;
   } else {
     hotplug_next_check_ms = 0;
   }
