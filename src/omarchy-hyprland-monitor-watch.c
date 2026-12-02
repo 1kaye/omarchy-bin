@@ -673,16 +673,29 @@ static void sync_logind_watch(void) {
   }
 }
 
-/* ---------- External HDMI/DRM ghost-disconnect watchdog ----------
- * On hybrid NVIDIA laptops (e.g. nvidia-open + Aquamarine/Hyprland), pulling an
- * HDMI cable slowly can cause HPD bounce / missed trailing hotplug events where
- * the external screen turns off while nvidia-drm keeps reporting connected.
- * We listen to DRM uevents and verify live connector state via both
- * DRM_IOCTL_MODE_GETCONNECTOR and the connector's matched I2C DDC EDID bus
- * (addr 0x50). If an active (DPMS-on) external display loses DDC/DRM presence
- * across 3 consecutive probes (~500-750ms), we disable the ghost output in
- * Hyprland (releasing CRTC / secondary GPU renderer) and automatically reload
- * Hyprland when either DRM catches up or DDC EDID returns on replug. */
+/* [OMARCHY-CUSTOM-KEEP: nvidia-hdmi-ghost-watchdog]
+ * External HDMI/DRM ghost-disconnect watchdog + workspace fast-evacuator +
+ * replug DRM/DPMS desync auto-healer.
+ *
+ * On hybrid NVIDIA laptops (e.g. ASUS TUF FX505DT, GTX 1650 + nvidia-open +
+ * Aquamarine/Hyprland), sliding or pulling an HDMI cable slowly breaks TMDS
+ * video and DDC I2C pins before Pin 19 (HPD) cleanly drops, leaving nvidia-drm
+ * stuck reporting status=connected while the monitor is dark.
+ *
+ * Behavior to preserve across upstream Omarchy updates:
+ * 1. Listen to NETLINK_KOBJECT_UEVENT (SUBSYSTEM=drm, ACTION=change) and poll
+ *    the connector's EDID-matched I2C DDC bus (0x50, 16-byte match) every
+ *    200ms ONLY while an external monitor is active or ghost-disabled (0
+ *    wakeups on laptop-only, skipped when DPMS is off, no periodic DRM ioctls).
+ * 2. On 2 consecutive DDC/sysfs misses (~80-280ms), IMMEDIATELY evacuate
+ *    occupied workspaces from the dead monitor to the remaining active monitor
+ *    BEFORE calling hl.monitor({ output = gone, disabled = true }), so windows
+ *    return to monitor 1 without waiting on NVIDIA CRTC teardown / flip timeout.
+ * 3. Persist ghost-disabled state in $XDG_RUNTIME_DIR/omarchy-ghost-<NAME>.
+ * 4. On replug (2 consecutive valid EDID reads, debounced) or kernel DRM
+ *    disconnect, reload Hyprland cleanly; if a plug bounce leaves sysfs
+ *    enabled=disabled / dpms=Off while Hyprland & DDC show it active, pulse
+ *    DPMS off->on automatically so the screen always lights up. */
 
 #ifndef AF_NETLINK
 #define AF_NETLINK 16
@@ -955,7 +968,7 @@ static ExtTrack *get_ext_track(const char *name) {
 }
 
 static void hypr_eval_direct(const char *expr) {
-  char cmd[512];
+  char cmd[1024];
   snprintf(cmd, sizeof(cmd), "eval %s", expr);
   char *resp = hypr_ipc_query(NULL, NULL, cmd);
   free(resp);
@@ -968,8 +981,8 @@ static void trigger_hypr_reload_if_unpaused(void) {
 }
 
 static void schedule_hotplug_burst(void) {
-  hotplug_burst_left = 4;
-  long long target = mono_ms() + 250;
+  hotplug_burst_left = 6;
+  long long target = mono_ms() + 30;
   if (hotplug_next_check_ms == 0 || target < hotplug_next_check_ms) {
     hotplug_next_check_ms = target;
   }
@@ -1082,7 +1095,11 @@ static void check_external_hotplug(void) {
         t->miss_count += 2;
         t->dpms_desync_count = 0;
       } else if (t->has_edid_prefix) {
-        int ddc = i2c_read_edid_prefix(t->i2c_bus, NULL);
+        uint8_t edid_now[16];
+        int ddc = i2c_read_edid_prefix(t->i2c_bus, edid_now);
+        if (ddc == 1 && memcmp(edid_now, t->edid_prefix, sizeof(edid_now)) != 0) {
+          ddc = 0;
+        }
         if (ddc == 1) {
           t->miss_count = 0;
           /* Heal kernel DRM desync where Hyprland believes the output is on
@@ -1091,7 +1108,7 @@ static void check_external_hotplug(void) {
           if (sysfs_connector_dark(t->sys_conn)) {
             t->dpms_desync_count++;
             if (t->dpms_desync_count >= 2 &&
-                now - t->last_dpms_kick_ms >= 3000) {
+                now - t->last_dpms_kick_ms >= 2000) {
               char e_off[256], e_on[256];
               snprintf(e_off, sizeof(e_off),
                        "hl.dispatch(hl.dsp.dpms({ state = \"off\", monitor = \"%s\" }))",
@@ -1100,7 +1117,7 @@ static void check_external_hotplug(void) {
                        "hl.dispatch(hl.dsp.dpms({ state = \"on\", monitor = \"%s\" }))",
                        t->name);
               hypr_eval_direct(e_off);
-              usleep(250000);
+              usleep(150000);
               hypr_eval_direct(e_on);
               t->last_dpms_kick_ms = mono_ms();
               t->dpms_desync_count = 0;
@@ -1126,9 +1143,19 @@ static void check_external_hotplug(void) {
           toggle_flag_path("internal-monitor-mirror", mf, sizeof(mf));
           unlink(mf);
         }
-        char expr[256];
+        /* Evacuate occupied workspaces to an active fallback monitor BEFORE
+         * disabling the dead HDMI output so windows reach monitor 1 instantly
+         * without blocking behind NVIDIA CRTC teardown / flip timeout. */
+        char expr[896];
         snprintf(expr, sizeof(expr),
-                 "hl.monitor({ output = \"%s\", disabled = true })", t->name);
+                 "do local g=\"%s\" local tgt=nil "
+                 "for _,m in ipairs(hl.get_monitors()) do "
+                 "if not m.disabled and not m.is_mirror and m.name~=g then tgt=m.name break end end "
+                 "if tgt then for _,w in ipairs(hl.get_workspaces()) do "
+                 "if w.monitor and w.monitor.name==g and (w.windows or 0)>0 then "
+                 "hl.dispatch(hl.dsp.workspace.move({workspace=tostring(w.id),monitor=tgt})) end end end "
+                 "hl.monitor({output=g,disabled=true}) end",
+                 t->name);
         hypr_eval_direct(expr);
         t->ghost_disabled = true;
         t->disabled_at_ms = now;
@@ -1162,10 +1189,10 @@ static void check_external_hotplug(void) {
           t->replug_hits = 0;
           ghost_marker_clear(t->name);
           need_reload = true;
-        } else if (now - t->disabled_at_ms >= 800 && t->i2c_bus >= 0) {
+        } else if (now - t->disabled_at_ms >= 350 && t->i2c_bus >= 0) {
           int ddc = i2c_read_edid_prefix(t->i2c_bus, NULL);
           if (ddc == 1) {
-            /* Require 2 consecutive valid EDID reads (~300ms apart) so the plug
+            /* Require 2 consecutive valid EDID reads (~100ms apart) so the plug
              * is firmly seated before Hyprland modesets the monitor. */
             t->replug_hits++;
             if (t->replug_hits >= 2) {
@@ -1196,6 +1223,8 @@ static void check_external_hotplug(void) {
     ext_tracks[i].ghost_disabled = false;
     ext_tracks[i].has_edid_prefix = false;
     ext_tracks[i].miss_count = 0;
+    ext_tracks[i].replug_hits = 0;
+    ext_tracks[i].dpms_desync_count = 0;
     ext_tracks[i].i2c_bus = -1;
     ext_tracks[i].sys_conn[0] = '\0';
     ext_tracks[i].card_path[0] = '\0';
@@ -1204,16 +1233,17 @@ static void check_external_hotplug(void) {
 
   if (need_reload) {
     trigger_hypr_reload_if_unpaused();
-    need_steady = true;
+    hotplug_burst_left = 6;
+    need_fast = true;
   }
 
   if (need_fast) {
-    hotplug_next_check_ms = now + 200;
+    hotplug_next_check_ms = now + 80;
   } else if (hotplug_burst_left > 0) {
     hotplug_burst_left--;
-    hotplug_next_check_ms = now + 250;
+    hotplug_next_check_ms = now + 120;
   } else if (need_steady) {
-    hotplug_next_check_ms = now + 500;
+    hotplug_next_check_ms = now + 200;
   } else {
     hotplug_next_check_ms = 0;
   }

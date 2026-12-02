@@ -64,6 +64,9 @@ int main(int argc, char **argv) {
       return 1;
     }
     if (!file_exists(flag_file) && !file_exists(mirror_file)) {
+      /* [OMARCHY-CUSTOM-KEEP: internal-disable-atomic-write]
+       * Write generated Lua to a hidden temp file (mkstemp + fsync + rename)
+       * so Hyprland's config watcher never reads a 0-byte or half-written file. */
       mkdir_p(flag_dir);
       char tmp_file[700];
       snprintf(tmp_file, sizeof(tmp_file), "%s/.internal-monitor-disable.tmp.XXXXXX", flag_dir);

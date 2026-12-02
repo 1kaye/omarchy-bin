@@ -1,8 +1,9 @@
-/*
+/* [OMARCHY-CUSTOM-KEEP: custom-layout-cycle-and-floating-order]
  * omarchy-hyprland-workspace-layout-toggle:
  * Static C rewrite of /usr/share/omarchy/bin/omarchy-hyprland-workspace-layout-toggle
- * with custom cycle order: scrolling -> dwindle (tiling) -> floating.
- * Preserves left-to-right window/column order when leaving floating mode.
+ * with intentional local customizations to keep across Omarchy updates:
+ * 1. Custom cycle order: scrolling -> dwindle (tiling) -> floating.
+ * 2. Preserves left-to-right window/column order when leaving floating mode.
  */
 #include "common.h"
 

@@ -1,4 +1,5 @@
-/*
+/* [OMARCHY-CUSTOM-KEEP: custom-tool]
+ * Non-upstream custom Hyprland helper (do not delete when syncing upstream bin).
  * full-width-toggle:
  * Toggle full-width window without locking focus navigation in Hyprland scrolling mode.
  * - On "scrolling" workspaces (tiled windows): toggles column width between configured

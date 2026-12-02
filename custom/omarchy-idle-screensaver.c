@@ -1,3 +1,6 @@
+/* [OMARCHY-CUSTOM-KEEP: custom-tool]
+ * Non-upstream static C replacement for /usr/share/omarchy/shell/plugins/services/idle/screensaver.py
+ * (used by cloned ~/.config/omarchy/plugins/ikaye.idle/). */
 #include "common.h"
 #include <poll.h>
 #include <signal.h>

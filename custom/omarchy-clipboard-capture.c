@@ -1,3 +1,6 @@
+/* [OMARCHY-CUSTOM-KEEP: custom-tool]
+ * Non-upstream static C replacement for shell clipboard plugin's wl-paste capture
+ * helper (used by cloned ~/.config/omarchy/plugins/ikaye.clipboard/). */
 #include "common.h"
 #include "json.h"
 #include <stdint.h>

@@ -1,3 +1,7 @@
+/* [OMARCHY-CUSTOM-KEEP: local-bin-dispatcher-priority]
+ * Static C rewrite of /usr/share/omarchy/bin/omarchy that resolves dispatched
+ * subcommands in ~/.local/bin/omarchy-* ahead of $OMARCHY_PATH/bin/omarchy-*
+ * (upstream bash dispatcher hardcodes $OMARCHY_PATH/bin). */
 #include "common.h"
 
 typedef struct {

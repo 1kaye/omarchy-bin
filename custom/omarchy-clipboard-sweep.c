@@ -1,3 +1,6 @@
+/* [OMARCHY-CUSTOM-KEEP: custom-tool]
+ * Non-upstream static C replacement for shell clipboard plugin's image sweep
+ * helper (used by cloned ~/.config/omarchy/plugins/ikaye.clipboard/). */
 #include "common.h"
 #include "json.h"
 #include <sys/file.h>

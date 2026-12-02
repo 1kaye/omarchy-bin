@@ -10,7 +10,8 @@ static bool file_nonempty(const char *path) {
   return stat(path, &st) == 0 && S_ISREG(st.st_mode) && st.st_size > 0;
 }
 
-/* Upstream quickshell (Qt6 QWaylandWindow::setGeometry) can segfault when a
+/* [OMARCHY-CUSTOM-KEEP: mirror-dismiss-popups-before-reload]
+ * Upstream quickshell (Qt6 QWaylandWindow::setGeometry) can segfault when a
  * mapped XDG popup/panel (such as omarchy.monitor) is mid-configure while an
  * external output is torn down into mirror mode, which in turn can trigger a
  * cascading Hyprland abort in titlebars.so during CLayerSurface::onUnmap.
@@ -65,7 +66,8 @@ int main(int argc, char **argv) {
 
       dismiss_popups_before_reload();
 
-      /* Work around a Hyprland bug where un-mirroring via config reload restores
+      /* [OMARCHY-CUSTOM-KEEP: extend-reset-mirrored-wl-output]
+       * Work around a Hyprland bug where un-mirroring via config reload restores
        * the monitor in hyprctl without re-advertising its wl_output global,
        * leaving the external display black with zero layer surfaces (no wallpaper,
        * bar, or dock). Disabling the mirrored output briefly before reloading
@@ -123,7 +125,11 @@ int main(int argc, char **argv) {
       }
     }
 
-    /* Remove disable flag without triggering a premature back-to-back reload. */
+    /* [OMARCHY-CUSTOM-KEEP: mirror-atomic-write-single-reload]
+     * Remove disable flag without triggering a premature back-to-back reload,
+     * check file_nonempty() (st_size > 0), and write the generated .lua via a
+     * hidden temp file (mkstemp + fsync + rename) so Hyprland's config watcher
+     * never reads a 0-byte or half-written file. */
     bool had_disable = file_exists(disable_file);
     if (had_disable) unlink(disable_file);
 
