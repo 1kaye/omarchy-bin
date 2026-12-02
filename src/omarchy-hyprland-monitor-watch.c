@@ -733,6 +733,9 @@ typedef struct {
   uint8_t edid_prefix[16];
   bool has_edid_prefix;
   int miss_count;
+  int replug_hits;
+  int dpms_desync_count;
+  long long last_dpms_kick_ms;
   bool ghost_disabled;
   long long disabled_at_ms;
 } ExtTrack;
@@ -980,6 +983,22 @@ static bool sysfs_connector_disconnected(const char *sys_conn) {
   return strncmp(buf, "disconnected", 12) == 0;
 }
 
+static bool sysfs_connector_dark(const char *sys_conn) {
+  if (!sys_conn[0]) return false;
+  char path[320], buf[32];
+  snprintf(path, sizeof(path), "%s/enabled", sys_conn);
+  if (read_small_file(path, buf, sizeof(buf)) &&
+      strncmp(buf, "disabled", 8) == 0) {
+    return true;
+  }
+  snprintf(path, sizeof(path), "%s/dpms", sys_conn);
+  if (read_small_file(path, buf, sizeof(buf)) &&
+      strncmp(buf, "Off", 3) == 0) {
+    return true;
+  }
+  return false;
+}
+
 static void ghost_marker_path(const char *name, char *out, size_t out_sz) {
   const char *rdir = getenv("XDG_RUNTIME_DIR");
   if (!rdir || !rdir[0]) rdir = "/tmp";
@@ -1061,12 +1080,39 @@ static void check_external_hotplug(void) {
        * Use lock-free sysfs status + fast I2C 0x50 EDID probe instead. */
       if (sysfs_connector_disconnected(t->sys_conn)) {
         t->miss_count += 2;
+        t->dpms_desync_count = 0;
       } else if (t->has_edid_prefix) {
         int ddc = i2c_read_edid_prefix(t->i2c_bus, NULL);
         if (ddc == 1) {
           t->miss_count = 0;
+          /* Heal kernel DRM desync where Hyprland believes the output is on
+           * (disabled=false, dpmsStatus=true) and DDC responds, but a replug
+           * modeset bounce left sysfs enabled=disabled / dpms=Off. */
+          if (sysfs_connector_dark(t->sys_conn)) {
+            t->dpms_desync_count++;
+            if (t->dpms_desync_count >= 2 &&
+                now - t->last_dpms_kick_ms >= 3000) {
+              char e_off[256], e_on[256];
+              snprintf(e_off, sizeof(e_off),
+                       "hl.dispatch(hl.dsp.dpms({ state = \"off\", monitor = \"%s\" }))",
+                       t->name);
+              snprintf(e_on, sizeof(e_on),
+                       "hl.dispatch(hl.dsp.dpms({ state = \"on\", monitor = \"%s\" }))",
+                       t->name);
+              hypr_eval_direct(e_off);
+              usleep(250000);
+              hypr_eval_direct(e_on);
+              t->last_dpms_kick_ms = mono_ms();
+              t->dpms_desync_count = 0;
+            } else {
+              need_fast = true;
+            }
+          } else {
+            t->dpms_desync_count = 0;
+          }
         } else if (ddc == 0) {
           t->miss_count++;
+          t->dpms_desync_count = 0;
         }
       } else if (hotplug_burst_left > 0) {
         if (drm_probe_connector(t->card_path, t->conn_id) == 2) {
@@ -1087,6 +1133,8 @@ static void check_external_hotplug(void) {
         t->ghost_disabled = true;
         t->disabled_at_ms = now;
         t->miss_count = 0;
+        t->replug_hits = 0;
+        t->dpms_desync_count = 0;
         ghost_marker_save(t->name, t->i2c_bus);
         retry_clamshell_sync(true);
         sync_logind_watch();
@@ -1101,6 +1149,7 @@ static void check_external_hotplug(void) {
           t->ghost_disabled = true;
           t->i2c_bus = saved_bus;
           t->disabled_at_ms = 0;
+          t->replug_hits = 0;
         }
       }
       if (t->ghost_disabled) {
@@ -1110,16 +1159,27 @@ static void check_external_hotplug(void) {
           t->ghost_disabled = false;
           t->has_edid_prefix = false;
           t->miss_count = 0;
+          t->replug_hits = 0;
           ghost_marker_clear(t->name);
           need_reload = true;
         } else if (now - t->disabled_at_ms >= 800 && t->i2c_bus >= 0) {
-          if (i2c_read_edid_prefix(t->i2c_bus, NULL) == 1) {
-            /* Cable was replugged while nvidia-drm stayed stuck connected. */
-            t->ghost_disabled = false;
-            t->has_edid_prefix = false;
-            t->miss_count = 0;
-            ghost_marker_clear(t->name);
-            need_reload = true;
+          int ddc = i2c_read_edid_prefix(t->i2c_bus, NULL);
+          if (ddc == 1) {
+            /* Require 2 consecutive valid EDID reads (~300ms apart) so the plug
+             * is firmly seated before Hyprland modesets the monitor. */
+            t->replug_hits++;
+            if (t->replug_hits >= 2) {
+              t->ghost_disabled = false;
+              t->has_edid_prefix = false;
+              t->miss_count = 0;
+              t->replug_hits = 0;
+              ghost_marker_clear(t->name);
+              need_reload = true;
+            } else {
+              need_fast = true;
+            }
+          } else if (ddc == 0) {
+            t->replug_hits = 0;
           }
         }
       }
