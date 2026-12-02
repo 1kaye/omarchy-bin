@@ -13,6 +13,7 @@ HDRS      := $(wildcard $(SRCDIR)/*.h)
 
 TOOLS := \
 	full-width-toggle \
+	omarchy \
 	omarchy-apply-pacman \
 	omarchy-audio-input-mute \
 	omarchy-audio-input-set-default \

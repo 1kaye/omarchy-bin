@@ -31,7 +31,7 @@ So I rewrote them in C and statically linked them with `musl-gcc`.
 
 That way when `omarchy update` changes a single upstream script, you can update or delete just that one binary without breaking anything else.
 
-- **Rewritten `/usr/share/omarchy/bin` scripts (`src/`):** 114
+- **Rewritten `/usr/share/omarchy/bin` scripts (`src/`):** 115
 - **Non-`bin` C tools (`custom/`):** 5 (`omarchy-idle-screensaver` + 3× `omarchy-clipboard-*` shell helpers + `full-width-toggle` Hyprland helper)
 - **Not rewritten yet:** see [`REMAINING.md`](REMAINING.md)
 
