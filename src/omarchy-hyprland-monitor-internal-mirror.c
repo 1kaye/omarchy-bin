@@ -52,7 +52,38 @@ int main(int argc, char **argv) {
 
   if (want_off) {
     if (file_exists(flag_file)) {
+      HyprMonitor mons[MAX_MONITORS];
+      int nm = hypr_get_monitors(false, mons, MAX_MONITORS);
+      char mirrored[MAX_MONITORS][128];
+      int mcount = 0;
+      for (int i = 0; i < nm; i++) {
+        if (mons[i].mirrorOf[0] && strcmp(mons[i].mirrorOf, "none") != 0 &&
+            valid_connector(mons[i].name)) {
+          snprintf(mirrored[mcount++], sizeof(mirrored[0]), "%.127s", mons[i].name);
+        }
+      }
+
       dismiss_popups_before_reload();
+
+      /* Work around a Hyprland bug where un-mirroring via config reload restores
+       * the monitor in hyprctl without re-advertising its wl_output global,
+       * leaving the external display black with zero layer surfaces (no wallpaper,
+       * bar, or dock). Disabling the mirrored output briefly before reloading
+       * forces a clean onConnect and fresh wl_output on reload. */
+      if (mcount > 0) {
+        char expr[2048];
+        size_t pos = 0;
+        expr[0] = '\0';
+        for (int i = 0; i < mcount; i++) {
+          pos += (size_t)snprintf(expr + pos, sizeof(expr) - pos,
+                                  "hl.monitor({ output = \"%s\", disabled = true }) ",
+                                  mirrored[i]);
+        }
+        char *ev[] = {"hyprctl", "eval", expr, NULL};
+        run_cmd_capture(ev, NULL, 0);
+        usleep(150000);
+      }
+
       char *t_off[] = {"omarchy-hyprland-toggle", (char *)toggle, "off", NULL};
       run_cmd_capture(t_off, NULL, 0);
     }
