@@ -1,5 +1,6 @@
 #define _GNU_SOURCE
 #include <ctype.h>
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <math.h>
@@ -548,9 +549,35 @@ static void load_hyprland_monitors(void) {
   monitors_loaded = true;
   monitor_count = 0;
 
+  char rdir_buf[128];
   const char *rdir = getenv("XDG_RUNTIME_DIR");
+  if (!rdir || !rdir[0]) {
+    snprintf(rdir_buf, sizeof(rdir_buf), "/run/user/%u", (unsigned)getuid());
+    rdir = rdir_buf;
+  }
+
+  char sock_path[320] = "";
   const char *sig = getenv("HYPRLAND_INSTANCE_SIGNATURE");
-  if (!rdir || !sig || !rdir[0] || !sig[0]) return;
+  if (sig && sig[0]) {
+    snprintf(sock_path, sizeof(sock_path), "%.120s/hypr/%.120s/.socket.sock", rdir, sig);
+  } else {
+    char hypr_dir[160];
+    snprintf(hypr_dir, sizeof(hypr_dir), "%.140s/hypr", rdir);
+    DIR *hd = opendir(hypr_dir);
+    if (hd) {
+      struct dirent *he;
+      while ((he = readdir(hd)) != NULL) {
+        if (he->d_name[0] == '.') continue;
+        snprintf(sock_path, sizeof(sock_path), "%.140s/%.120s/.socket.sock",
+                 hypr_dir, he->d_name);
+        struct stat st;
+        if (stat(sock_path, &st) == 0) break;
+        sock_path[0] = '\0';
+      }
+      closedir(hd);
+    }
+  }
+  if (!sock_path[0]) return;
 
   int sock = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
   if (sock < 0) return;
@@ -558,8 +585,7 @@ static void load_hyprland_monitors(void) {
   struct sockaddr_un addr;
   memset(&addr, 0, sizeof(addr));
   addr.sun_family = AF_UNIX;
-  snprintf(addr.sun_path, sizeof(addr.sun_path), "%s/hypr/%s/.socket.sock", rdir,
-           sig);
+  snprintf(addr.sun_path, sizeof(addr.sun_path), "%.107s", sock_path);
 
   if (connect(sock, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
     close(sock);

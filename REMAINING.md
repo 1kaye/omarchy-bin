@@ -56,7 +56,7 @@ Snapshot comparing `/usr/share/omarchy/bin/` against `~/.local/src/omarchy-bin/s
 - [x] [`omarchy-hyprland-toggle-enabled`](src/omarchy-hyprland-toggle-enabled.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-toggle-enabled))
 - [x] [`omarchy-hyprland-workspace-layout-current`](src/omarchy-hyprland-workspace-layout-current.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-workspace-layout-current))
 - [x] [`omarchy-hyprland-workspace-layout-toggle`](src/omarchy-hyprland-workspace-layout-toggle.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-hyprland-workspace-layout-toggle)) *(custom cycle: scrolling → dwindle → floating)*
-- [x] [`omarchy-idle-screensaver`](src/omarchy-idle-screensaver.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/shell/services/screensaver.py)) *(shell service)*
+- [x] [`omarchy-idle-screensaver`](src/omarchy-idle-screensaver.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/shell/plugins/services/idle/screensaver.py)) *(shell service)*
 - [x] [`omarchy-launch-shell`](src/omarchy-launch-shell.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-launch-shell))
 - [x] [`omarchy-monitor-state`](src/omarchy-monitor-state.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-monitor-state))
 - [x] [`omarchy-notification-wait`](src/omarchy-notification-wait.c) ([upstream](https://github.com/omacom/omarchy/blob/quattro/bin/omarchy-notification-wait))

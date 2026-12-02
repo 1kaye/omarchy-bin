@@ -148,6 +148,23 @@ static void oom_app_name(const char *unit_in, char *out, size_t out_sz) {
   if (at) *at = '\0';
   if (!id[0]) return;
 
+  /* Fallback terminal launches run through xdg-terminal-exec, so UWSM names
+   * the scope after the wrapper rather than the terminal itself. */
+  if (strcmp(id, "xdg-terminal-exec") == 0) {
+    char term_id[160] = "";
+    char *xte_argv[] = {"xdg-terminal-exec", "--print-id", NULL};
+    if (run_cmd_capture(xte_argv, term_id, sizeof(term_id)) == 0 && term_id[0]) {
+      char *colon = strchr(term_id, ':');
+      if (colon) *colon = '\0';
+      if (ends_with(term_id, ".desktop")) {
+        term_id[strlen(term_id) - 8] = '\0';
+      }
+      if (term_id[0]) {
+        snprintf(id, sizeof(id), "%.127s", term_id);
+      }
+    }
+  }
+
   char id_nostable[128], id_lower[128];
   snprintf(id_nostable, sizeof(id_nostable), "%s", id);
   if (ends_with(id_nostable, "-stable")) {
@@ -228,14 +245,39 @@ static bool announce_crash(const char *comm, const char *pid,
   return run_cmd_capture(send_argv, NULL, 0) == 0;
 }
 
-static bool announce_oom(const char *app_name) {
+static bool oom_unit_survived(const char *unit) {
+  if (!unit || !unit[0] || strcmp(unit, "-") == 0) return false;
+  char out[512] = "";
+  char *argv[] = {"systemctl", "--user", "show",
+                  "--property=OOMPolicy", "--property=ActiveState",
+                  "--", (char *)unit, NULL};
+  if (run_cmd_capture(argv, out, sizeof(out)) != 0 || !out[0]) return false;
+
+  bool policy_continue = false, state_active = false;
+  char *sp = NULL;
+  for (char *ln = strtok_r(out, "\n", &sp); ln; ln = strtok_r(NULL, "\n", &sp)) {
+    if (strcmp(ln, "OOMPolicy=continue") == 0) policy_continue = true;
+    else if (strcmp(ln, "ActiveState=active") == 0) state_active = true;
+  }
+  return policy_continue && state_active;
+}
+
+static bool announce_oom(const char *app_name, bool survived) {
   char *wait_argv[] = {"omarchy-notification-wait", NULL};
   if (run_cmd_capture(wait_argv, NULL, 0) != 0) return false;
 
   char title[256] = "", body[256] = "";
   char *i1[] = {"omarchy-i18n", "oom.title", NULL};
   run_cmd_capture(i1, title, sizeof(title));
-  if (app_name && app_name[0]) {
+  if (survived) {
+    if (app_name && app_name[0]) {
+      char *i2[] = {"omarchy-i18n", "oom.stoppedProcess", (char *)app_name, NULL};
+      run_cmd_capture(i2, body, sizeof(body));
+    } else {
+      char *i2[] = {"omarchy-i18n", "oom.stoppedProcessGeneric", NULL};
+      run_cmd_capture(i2, body, sizeof(body));
+    }
+  } else if (app_name && app_name[0]) {
     char *i2[] = {"omarchy-i18n", "oom.closed", (char *)app_name, NULL};
     run_cmd_capture(i2, body, sizeof(body));
   } else {
@@ -348,12 +390,16 @@ int main(void) {
 
       char oom_app[128] = "";
       if (has_unit) oom_app_name(user_unit, oom_app, sizeof(oom_app));
-      const char *oom_key = oom_app[0] ? oom_app : "generic";
+      bool survived = (strcmp(msg_id, OOM_KILL_MESSAGE_ID) == 0 &&
+                       has_unit && oom_unit_survived(user_unit));
+      char oom_key[144];
+      snprintf(oom_key, sizeof(oom_key), "%s:%d",
+               oom_app[0] ? oom_app : "generic", survived ? 1 : 0);
 
       time_t prev = dedupe_get(last_oom_notified, last_oom_notified_n, oom_key);
       if (prev && (now - prev) < dedupe_seconds) continue;
 
-      if (announce_oom(oom_app)) {
+      if (announce_oom(oom_app, survived)) {
         dedupe_set(last_oom_notified, &last_oom_notified_n, oom_key, now);
       }
       continue;

@@ -159,20 +159,58 @@ static void handle_udisks_path(const char *path) {
     }
   }
 
-  /* Mount any non-system, non-ignored drive (covers both USB flash & USB SSD enclosures). */
+  /* Match upstream: mount removable drives with HintAuto=true and HintIgnore=false. */
   char *get_hints[] = {"busctl", "get-property", UDISKS_DEST, (char *)hint_path,
-                       "org.freedesktop.UDisks2.Block", "HintSystem",
+                       "org.freedesktop.UDisks2.Block", "HintAuto",
                        "HintIgnore", NULL};
   if (run_capture(get_hints, buf, sizeof(buf)) != 0) return;
-  if (strcmp(buf, "b false\nb false\n") != 0) return;
+  if (strcmp(buf, "b true\nb false\n") != 0) return;
 
   char *get_mp[] = {"busctl", "get-property", UDISKS_DEST, (char *)path,
                     "org.freedesktop.UDisks2.Filesystem", "MountPoints", NULL};
   if (run_capture(get_mp, buf, sizeof(buf)) == 0) {
     if (strcmp(buf, "aay 0\n") == 0) {
-      char *mount_cmd[] = {"udisksctl", "mount", "--no-user-interaction", "-b",
-                           dev, NULL};
-      spawn_detached(mount_cmd);
+      pid_t mpid = fork();
+      if (mpid == 0) {
+        signal(SIGCHLD, SIG_DFL);
+        for (int tries = 25; tries > 0; tries--) {
+          int pfd[2];
+          if (pipe(pfd) < 0) _exit(1);
+          pid_t cpid = fork();
+          if (cpid == 0) {
+            int dn = open("/dev/null", O_RDWR);
+            if (dn >= 0) {
+              dup2(dn, STDIN_FILENO);
+              dup2(dn, STDOUT_FILENO);
+              if (dn > 2) close(dn);
+            }
+            dup2(pfd[1], STDERR_FILENO);
+            close(pfd[0]);
+            close(pfd[1]);
+            execlp("udisksctl", "udisksctl", "mount", "--no-user-interaction",
+                   "-b", dev, (char *)NULL);
+            _exit(127);
+          }
+          close(pfd[1]);
+          char errbuf[1024];
+          size_t eoff = 0;
+          ssize_t en;
+          while (eoff + 1 < sizeof(errbuf) &&
+                 (en = read(pfd[0], errbuf + eoff, sizeof(errbuf) - 1 - eoff)) > 0) {
+            eoff += (size_t)en;
+          }
+          errbuf[eoff] = '\0';
+          close(pfd[0]);
+          int wstatus = 0;
+          if (cpid > 0) {
+            while (waitpid(cpid, &wstatus, 0) < 0 && errno == EINTR) {}
+          }
+          if (WIFEXITED(wstatus) && WEXITSTATUS(wstatus) == 0) _exit(0);
+          if (!strstr(errbuf, "NotAuthorizedCanObtain")) _exit(1);
+          usleep(200000);
+        }
+        _exit(1);
+      }
     }
     return;
   }

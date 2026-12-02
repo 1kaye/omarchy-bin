@@ -69,6 +69,12 @@ static void audit_scale_change(const char *requested, const char *monitor,
   struct tm tm_now;
   localtime_r(&now, &tm_now);
   strftime(tbuf, sizeof(tbuf), "%Y-%m-%dT%H:%M:%S%z", &tm_now);
+  size_t tlen = strlen(tbuf);
+  if (tlen >= 5 && (tbuf[tlen - 5] == '+' || tbuf[tlen - 5] == '-') &&
+      tlen + 1 < sizeof(tbuf)) {
+    memmove(&tbuf[tlen - 1], &tbuf[tlen - 2], 3);
+    tbuf[tlen - 2] = ':';
+  }
 
   FILE *fp = fopen(logp, "a");
   if (!fp) return;

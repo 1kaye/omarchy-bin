@@ -24,6 +24,9 @@ static bool match_pattern_in_dir(const char *dir, const char *pattern,
   while ((ent = readdir(d)) != NULL) {
     if (ent->d_name[0] == '.') continue;
     if (fnmatch(pattern, ent->d_name, 0) == 0 && usable(ent->d_name)) {
+      char full[512];
+      snprintf(full, sizeof(full), "%s/%s", dir, ent->d_name);
+      if (!path_exists(full)) continue;
       if (!best[0] || strcmp(ent->d_name, best) < 0) {
         snprintf(best, sizeof(best), "%.127s", ent->d_name);
       }
