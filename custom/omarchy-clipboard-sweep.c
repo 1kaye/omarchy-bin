@@ -17,12 +17,16 @@ int main(int argc, char **argv) {
     return 0;
   }
 
+  /* [OMARCHY-CUSTOM-KEEP: clipboard-sweep-hardening]
+   * Skip dotfiles (.lock/.gen) in the fast-path scan so startup avoids locking
+   * and parsing clipboard-history.json when no images exist, fail safe on OOM
+   * building `keep`, and reap orphaned clipboard.* temp files older than 60s. */
   DIR *d = opendir(image_dir);
   if (!d) return 0;
   bool any_file = false;
   struct dirent *ent;
   while ((ent = readdir(d)) != NULL) {
-    if (strcmp(ent->d_name, ".") != 0 && strcmp(ent->d_name, "..") != 0) {
+    if (ent->d_name[0] != '.') {
       any_file = true;
       break;
     }
@@ -76,6 +80,12 @@ int main(int argc, char **argv) {
   }
 
   JVal *keep = j_arr();
+  if (!keep) {
+    jval_free(arr);
+    close(lfd);
+    return 0;
+  }
+  bool oom = false;
   for (size_t i = 0; i < arr->u.arr.count; i++) {
     JVal *it = arr->u.arr.items[i];
     if (!it || it->type != J_OBJ) continue;
@@ -84,21 +94,47 @@ int main(int argc, char **argv) {
     if (strcmp(tp, "image") != 0) continue;
     const char *p = jobj_get_str(it, "path", "");
     if (!p[0]) continue;
-    if (!jarr_contains_str(keep, p)) jarr_push(keep, j_str(p));
+    if (!jarr_contains_str(keep, p)) {
+      JVal *sv = j_str(p);
+      if (!sv || !jarr_push(keep, sv)) {
+        jval_free(sv);
+        oom = true;
+        break;
+      }
+    }
     char *rp = realpath(p, NULL);
     if (rp) {
-      if (!jarr_contains_str(keep, rp)) jarr_push(keep, j_str(rp));
+      if (!jarr_contains_str(keep, rp)) {
+        JVal *sv = j_str(rp);
+        if (!sv || !jarr_push(keep, sv)) {
+          jval_free(sv);
+          free(rp);
+          oom = true;
+          break;
+        }
+      }
       free(rp);
     }
   }
   jval_free(arr);
+  if (oom) {
+    jval_free(keep);
+    close(lfd);
+    return 0;
+  }
 
   time_t cutoff = time(NULL) - 60;
   d = opendir(image_dir);
   if (d) {
     while ((ent = readdir(d)) != NULL) {
-      if (ent->d_name[0] == '.' || strncmp(ent->d_name, "clipboard.", 10) == 0)
+      if (strncmp(ent->d_name, ".gen.tmp.", 9) == 0) {
+        /* Held under .lock: any leftover .gen.tmp.* is orphaned. */
+        char gtmp[PATH_MAX];
+        snprintf(gtmp, sizeof(gtmp), "%s/%s", image_dir, ent->d_name);
+        unlink(gtmp);
         continue;
+      }
+      if (ent->d_name[0] == '.') continue;
       char full[PATH_MAX];
       snprintf(full, sizeof(full), "%s/%s", image_dir, ent->d_name);
       struct stat lst;

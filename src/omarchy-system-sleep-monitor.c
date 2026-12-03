@@ -103,20 +103,30 @@ static bool dbus_connect_and_auth(void) {
   char auth[128], resp[256];
   auth[0] = '\0';
   int alen = snprintf(auth + 1, sizeof(auth) - 1, "AUTH EXTERNAL %s\r\n", uid_hex);
-  if (!write_all(dbus_sock, auth, (size_t)(alen + 1))) return false;
-  if (!read_line_crlf(dbus_sock, resp, sizeof(resp)) || strncmp(resp, "OK ", 3) != 0) {
+  if (!write_all(dbus_sock, auth, (size_t)(alen + 1)) ||
+      !read_line_crlf(dbus_sock, resp, sizeof(resp)) ||
+      strncmp(resp, "OK ", 3) != 0) {
+    close(dbus_sock);
+    dbus_sock = -1;
     return false;
   }
 
   const char *neg = "NEGOTIATE_UNIX_FD\r\n";
-  if (!write_all(dbus_sock, neg, strlen(neg))) return false;
-  if (!read_line_crlf(dbus_sock, resp, sizeof(resp)) ||
+  if (!write_all(dbus_sock, neg, strlen(neg)) ||
+      !read_line_crlf(dbus_sock, resp, sizeof(resp)) ||
       strncmp(resp, "AGREE_UNIX_FD", 13) != 0) {
+    close(dbus_sock);
+    dbus_sock = -1;
     return false;
   }
 
   const char *begin = "BEGIN\r\n";
-  return write_all(dbus_sock, begin, strlen(begin));
+  if (!write_all(dbus_sock, begin, strlen(begin))) {
+    close(dbus_sock);
+    dbus_sock = -1;
+    return false;
+  }
+  return true;
 }
 
 static uint32_t dbus_send_call(const char *dest, const char *path,
@@ -208,7 +218,7 @@ static bool dbus_read_msg(DbusMsg *m) {
   memcpy(&body_len, fixed + 4, 4);
   memcpy(&fields_len, fixed + 12, 4);
 
-  size_t padded_fields = (fields_len + 7u) & ~7u;
+  size_t padded_fields = ((size_t)fields_len + 7u) & ~(size_t)7u;
   if (padded_fields > 65536 || body_len > 65536) return false;
 
   uint8_t *fbuf = padded_fields ? malloc(padded_fields) : NULL;
@@ -220,7 +230,7 @@ static bool dbus_read_msg(DbusMsg *m) {
   /* Parse header fields */
   size_t pos = 0;
   while (pos + 4 <= fields_len) {
-    pos = (pos + 7u) & ~7u;
+    pos = (pos + 7u) & ~(size_t)7u;
     if (pos + 4 > fields_len) break;
     uint8_t code = fbuf[pos++];
     uint8_t slen = fbuf[pos++];
@@ -229,7 +239,7 @@ static bool dbus_read_msg(DbusMsg *m) {
     pos += slen + 1;
 
     if (sig == 's' || sig == 'o') {
-      pos = (pos + 3u) & ~3u;
+      pos = (pos + 3u) & ~(size_t)3u;
       if (pos + 4 > fields_len) break;
       uint32_t vlen = 0;
       memcpy(&vlen, fbuf + pos, 4);
@@ -240,7 +250,7 @@ static bool dbus_read_msg(DbusMsg *m) {
       else if (code == 3) snprintf(m->member, sizeof(m->member), "%.*s", (int)vlen, val);
       pos += vlen + 1;
     } else if (sig == 'u') {
-      pos = (pos + 3u) & ~3u;
+      pos = (pos + 3u) & ~(size_t)3u;
       if (pos + 4 > fields_len) break;
       uint32_t v = 0;
       memcpy(&v, fbuf + pos, 4);
@@ -293,8 +303,11 @@ static bool dbus_wait_reply(uint32_t serial, int *out_fd) {
 }
 
 static void run_sleep_lock(void) {
+  /* [OMARCHY-CUSTOM-KEEP: sleep-lock-preserve-stderr] Use run_cmd_status() instead
+   * of run_cmd_capture() so omarchy-system-sleep-lock's English stderr diagnostic
+   * ("suspending without a secure lock (...)") reaches the systemd journal. */
   char *argv[] = {"omarchy-system-sleep-lock", NULL};
-  run_cmd_capture(argv, NULL, 0);
+  run_cmd_status(argv);
 }
 
 int main(int argc, char **argv) {

@@ -58,35 +58,96 @@ static void dedupe_set(DedupeEntry *tbl, int *n, const char *key, time_t ts) {
   tbl[slot].ts = ts;
 }
 
+/* [OMARCHY-CUSTOM-KEEP: crash-watch-eof-and-json-hardening]
+ * Use depth/quote-aware top-level JSON key lookup (hypr_json_find_key_top) and
+ * full JSON string unescaping including \uXXXX (and UTF-16 surrogate pairs)
+ * so embedded strings/nested fields cannot spoof top-level fields and control
+ * characters encoded as \u0009/\u000a/\u000d are stripped consistently with jq. */
+static int hex_digit_val(char c) {
+  if (c >= '0' && c <= '9') return c - '0';
+  if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+  if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+  return -1;
+}
+
+static bool parse_hex4(const char *p, unsigned int *out) {
+  unsigned int v = 0;
+  for (int i = 0; i < 4; i++) {
+    int d = hex_digit_val(p[i]);
+    if (d < 0) return false;
+    v = (v << 4) | (unsigned int)d;
+  }
+  *out = v;
+  return true;
+}
+
+static void append_utf8_filtered(unsigned int cp, char *out, size_t *j, size_t out_sz) {
+  if (cp == 0 || cp == '\t' || cp == '\r' || cp == '\n') return;
+  if (cp < 0x80) {
+    if (*j + 1 < out_sz) out[(*j)++] = (char)cp;
+  } else if (cp < 0x800) {
+    if (*j + 2 < out_sz) {
+      out[(*j)++] = (char)(0xC0 | (cp >> 6));
+      out[(*j)++] = (char)(0x80 | (cp & 0x3F));
+    }
+  } else if (cp < 0x10000) {
+    if (*j + 3 < out_sz) {
+      out[(*j)++] = (char)(0xE0 | (cp >> 12));
+      out[(*j)++] = (char)(0x80 | ((cp >> 6) & 0x3F));
+      out[(*j)++] = (char)(0x80 | (cp & 0x3F));
+    }
+  } else if (cp <= 0x10FFFF) {
+    if (*j + 4 < out_sz) {
+      out[(*j)++] = (char)(0xF0 | (cp >> 18));
+      out[(*j)++] = (char)(0x80 | ((cp >> 12) & 0x3F));
+      out[(*j)++] = (char)(0x80 | ((cp >> 6) & 0x3F));
+      out[(*j)++] = (char)(0x80 | (cp & 0x3F));
+    }
+  }
+}
+
 /* Extract a top-level JSON string field from a single journalctl JSON line.
  * Strips \t, \r, \n; returns false if missing, empty, or non-string. */
 static bool json_extract_str_field(const char *line, const char *key,
                                    char *out, size_t out_sz) {
   out[0] = '\0';
-  size_t klen = strlen(key);
-  const char *p = line;
-  while ((p = strstr(p, key)) != NULL) {
-    if (p > line && p[-1] == '"' && p[klen] == '"') {
-      const char *a = p + klen + 1;
-      while (*a && isspace((unsigned char)*a)) a++;
-      if (*a == ':') {
-        a++;
-        while (*a && isspace((unsigned char)*a)) a++;
-        if (*a != '"') return false;
-        char raw[1024];
-        parse_json_str(a, raw, sizeof(raw));
-        size_t j = 0;
-        for (size_t i = 0; raw[i] && j + 1 < out_sz; i++) {
-          if (raw[i] == '\t' || raw[i] == '\r' || raw[i] == '\n') continue;
-          out[j++] = raw[i];
+  const char *a = NULL;
+  if (!hypr_json_find_key_top(line, key, &a) || *a != '"') return false;
+  a++;
+  size_t j = 0;
+  while (*a && *a != '"') {
+    if (*a == '\\' && a[1]) {
+      a++;
+      char c = *a++;
+      if (c == 'n' || c == 'r' || c == 't') continue;
+      if (c == 'b') {
+        append_utf8_filtered('\b', out, &j, out_sz);
+      } else if (c == 'f') {
+        append_utf8_filtered('\f', out, &j, out_sz);
+      } else if (c == 'u') {
+        unsigned int cp = 0;
+        if (parse_hex4(a, &cp)) {
+          a += 4;
+          if (cp >= 0xD800 && cp <= 0xDBFF && a[0] == '\\' && a[1] == 'u') {
+            unsigned int lo = 0;
+            if (parse_hex4(a + 2, &lo) && lo >= 0xDC00 && lo <= 0xDFFF) {
+              a += 6;
+              cp = 0x10000 + (((cp - 0xD800) << 10) | (lo - 0xDC00));
+            }
+          }
+          append_utf8_filtered(cp, out, &j, out_sz);
         }
-        out[j] = '\0';
-        return j > 0;
+      } else {
+        append_utf8_filtered((unsigned char)c, out, &j, out_sz);
       }
+    } else {
+      unsigned char ch = (unsigned char)*a++;
+      if (ch == '\t' || ch == '\r' || ch == '\n') continue;
+      if (j + 1 < out_sz) out[j++] = (char)ch;
     }
-    p += klen;
   }
-  return false;
+  out[j] = '\0';
+  return j > 0;
 }
 
 static bool is_hex8_or_digits(const char *s) {
@@ -319,6 +380,7 @@ int main(void) {
   fcntl(pfd[0], F_SETFD, FD_CLOEXEC);
   fcntl(pfd[1], F_SETFD, FD_CLOEXEC);
 
+  pid_t parent_pid = getpid();
   journal_pid = fork();
   if (journal_pid < 0) {
     close(pfd[0]);
@@ -327,6 +389,7 @@ int main(void) {
   }
   if (journal_pid == 0) {
     prctl(PR_SET_PDEATHSIG, SIGTERM);
+    if (getppid() != parent_pid) _exit(1);
     signal(SIGTERM, SIG_DFL);
     signal(SIGINT, SIG_DFL);
     int devnull = open("/dev/null", O_RDWR);
@@ -359,9 +422,13 @@ int main(void) {
   size_t cap = 0;
 
   while (running) {
+    /* [OMARCHY-CUSTOM-KEEP: crash-watch-eof-and-json-hardening] Clear errno and
+     * require ferror(fp) before treating EINTR as retryable so a clean EOF after
+     * a prior EINTR can never trigger a 100% CPU busy-spin loop. */
+    errno = 0;
     ssize_t n = getline(&line, &cap, fp);
     if (n <= 0) {
-      if (errno == EINTR && running) {
+      if (ferror(fp) && errno == EINTR && running) {
         clearerr(fp);
         continue;
       }
@@ -399,6 +466,7 @@ int main(void) {
       time_t prev = dedupe_get(last_oom_notified, last_oom_notified_n, oom_key);
       if (prev && (now - prev) < dedupe_seconds) continue;
 
+      if (!running) break;
       if (announce_oom(oom_app, survived)) {
         dedupe_set(last_oom_notified, &last_oom_notified_n, oom_key, now);
       }
@@ -453,6 +521,7 @@ int main(void) {
     time_t prev = dedupe_get(last_notified, last_notified_n, name);
     if (prev && (now - prev) < dedupe_seconds) continue;
 
+    if (!running) break;
     if (announce_crash(name, pid_s, exe, sig_name)) {
       dedupe_set(last_notified, &last_notified_n, name, now);
     }

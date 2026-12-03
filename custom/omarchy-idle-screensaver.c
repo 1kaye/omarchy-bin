@@ -129,18 +129,27 @@ static bool write_all_fd(int fd, const void *data, size_t len) {
   return true;
 }
 
+/* [OMARCHY-CUSTOM-KEEP: idle-screensaver-hardening]
+ * Track OOM in StrBuf so publish() never emits truncated JSON, widen 64-bit
+ * D-Bus header alignment math, accept omitted interface on Ping/Introspect,
+ * and verify startup AddMatch/RequestName writes. */
 typedef struct {
   char *data;
   size_t len;
   size_t cap;
+  bool oom;
 } StrBuf;
 
 static bool sb_grow(StrBuf *sb, size_t add) {
+  if (sb->oom) return false;
   if (sb->len + add + 1 <= sb->cap) return true;
   size_t ncap = sb->cap ? sb->cap * 2 : 512;
   while (ncap < sb->len + add + 1) ncap *= 2;
   char *nd = realloc(sb->data, ncap);
-  if (!nd) return false;
+  if (!nd) {
+    sb->oom = true;
+    return false;
+  }
   sb->data = nd;
   sb->cap = ncap;
   return true;
@@ -180,7 +189,7 @@ static void sb_json_str(StrBuf *sb, const char *s) {
 }
 
 static bool publish(void) {
-  StrBuf sb = {NULL, 0, 0};
+  StrBuf sb = {NULL, 0, 0, false};
   sb_raw(&sb, "{\"inhibitors\": [");
   for (int i = 0; i < inhibitor_count; i++) {
     if (i > 0) sb_raw(&sb, ", ");
@@ -192,7 +201,12 @@ static bool publish(void) {
   }
   sb_raw(&sb, "]}\n");
 
-  bool ok = sb.data && write_all_fd(STDOUT_FILENO, sb.data, sb.len);
+  if (sb.oom || !sb.data) {
+    free(sb.data);
+    return false;
+  }
+
+  bool ok = write_all_fd(STDOUT_FILENO, sb.data, sb.len);
   free(sb.data);
   if (!ok) {
     int devnull = open("/dev/null", O_WRONLY);
@@ -468,8 +482,8 @@ static void handle_dbus_message(const uint8_t *msg, size_t total_len) {
   memcpy(&serial, msg + 8, 4);
   memcpy(&fields_len, msg + 12, 4);
 
-  size_t padded_fields = (fields_len + 7u) & ~7u;
-  if (16u + padded_fields + body_len > total_len) return;
+  size_t padded_fields = ((size_t)fields_len + 7u) & ~(size_t)7u;
+  if (16u + padded_fields + (size_t)body_len > total_len) return;
 
   char path[128] = "", iface[128] = "", member[128] = "", sender[128] = "";
   uint32_t reply_serial = 0;
@@ -568,12 +582,13 @@ static void handle_dbus_message(const uint8_t *msg, size_t total_len) {
   if (type != 1) return; /* only METHOD_CALL below */
   bool no_reply = (flags & 0x01) != 0;
 
-  if (strcmp(iface, "org.freedesktop.DBus.Peer") == 0 && strcmp(member, "Ping") == 0) {
+  if ((iface[0] == '\0' || strcmp(iface, "org.freedesktop.DBus.Peer") == 0) &&
+      strcmp(member, "Ping") == 0) {
     if (!no_reply) dbus_send_return(sender, serial, NULL, NULL, 0);
     return;
   }
 
-  if (strcmp(iface, "org.freedesktop.DBus.Introspectable") == 0 &&
+  if ((iface[0] == '\0' || strcmp(iface, "org.freedesktop.DBus.Introspectable") == 0) &&
       strcmp(member, "Introspect") == 0) {
     if (!no_reply) {
       uint8_t rbody[2048];
@@ -684,8 +699,11 @@ int main(void) {
           "type='signal',sender='org.freedesktop.DBus',"
           "interface='org.freedesktop.DBus',member='NameOwnerChanged',"
           "path='/org/freedesktop/DBus'");
-  dbus_send_call("org.freedesktop.DBus", "/org/freedesktop/DBus",
-                 "org.freedesktop.DBus", "AddMatch", "s", m_body, m_pos);
+  if (!dbus_send_call("org.freedesktop.DBus", "/org/freedesktop/DBus",
+                      "org.freedesktop.DBus", "AddMatch", "s", m_body, m_pos)) {
+    close(dbus_sock);
+    return 1;
+  }
 
   /* 3. RequestName org.freedesktop.ScreenSaver (flags = 0 -> queue if busy) */
   uint8_t r_body[128];
@@ -695,6 +713,10 @@ int main(void) {
   req_name_serial = dbus_send_call("org.freedesktop.DBus", "/org/freedesktop/DBus",
                                    "org.freedesktop.DBus", "RequestName", "su",
                                    r_body, r_pos);
+  if (!req_name_serial) {
+    close(dbus_sock);
+    return 1;
+  }
 
   if (!publish()) {
     close(dbus_sock);
@@ -751,8 +773,8 @@ int main(void) {
         uint32_t blen = 0, flen = 0;
         memcpy(&blen, rbuf + off + 4, 4);
         memcpy(&flen, rbuf + off + 12, 4);
-        size_t padded_f = (flen + 7u) & ~7u;
-        size_t msg_len = 16u + padded_f + blen;
+        size_t padded_f = ((size_t)flen + 7u) & ~(size_t)7u;
+        size_t msg_len = 16u + padded_f + (size_t)blen;
         if (msg_len > 1024 * 1024) {
           running = 0;
           break;

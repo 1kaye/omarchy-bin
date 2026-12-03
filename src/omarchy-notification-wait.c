@@ -1,11 +1,28 @@
 #include "common.h"
 
+/* [OMARCHY-CUSTOM-KEEP: notification-wait-monotonic-timeout]
+ * Bound the wait strictly by a CLOCK_MONOTONIC deadline instead of counting
+ * iterations, clamp OMARCHY_SHELL_IPC_TIMEOUT and busctl --timeout to the
+ * remaining budget, and capture stdout in run_cmd_alloc() so poll(POLLHUP)
+ * wakes immediately on exit without a 25ms sleep. Prevents a wedged shell or
+ * notification bus from blocking callers (e.g. omarchy-crash-watch) for minutes. */
+static int run_bounded_silent(char *const argv[], int timeout_ms) {
+  char *unused = NULL;
+  int rc = run_cmd_alloc(argv, timeout_ms, false, &unused);
+  free(unused);
+  return rc;
+}
+
 int main(int argc, char **argv) {
-  int timeout = 10;
+  long timeout = 10;
   if (argc >= 2 && is_numeric(argv[1])) {
-    timeout = atoi(argv[1]);
-    if (timeout < 0) timeout = 0;
+    char *end = NULL;
+    errno = 0;
+    long v = strtol(argv[1], &end, 10);
+    if (errno == ERANGE || v > 86400L) v = 86400L;
+    if (end && *end == '\0' && v >= 0) timeout = v;
   }
+  if (timeout <= 0) return 1;
 
   const char *dbus_addr = getenv("DBUS_SESSION_BUS_ADDRESS");
   if (!dbus_addr || !dbus_addr[0]) {
@@ -23,21 +40,38 @@ int main(int argc, char **argv) {
     }
   }
 
+  long long deadline = monotonic_ms_now() + (long long)timeout * 1000LL;
   char *ping_argv[] = {"omarchy-shell", "notifications", "ping", NULL};
-  char *dbus_argv[] = {"busctl", "--user", "call",
-                       "org.freedesktop.Notifications",
-                       "/org/freedesktop/Notifications",
-                       "org.freedesktop.Notifications",
-                       "GetServerInformation", NULL};
 
-  int attempts = timeout * 10;
-  while (attempts > 0) {
-    if (run_cmd_capture(ping_argv, NULL, 0) == 0 &&
-        run_cmd_capture(dbus_argv, NULL, 0) == 0) {
-      return 0;
+  while (true) {
+    long long rem = deadline - monotonic_ms_now();
+    if (rem <= 0) break;
+
+    int step_ms = (rem > 1000LL) ? 1000 : (int)rem;
+    char ipc_to[32];
+    snprintf(ipc_to, sizeof(ipc_to), "%dms", step_ms);
+    setenv("OMARCHY_SHELL_IPC_TIMEOUT", ipc_to, 1);
+
+    if (run_bounded_silent(ping_argv, step_ms) == 0) {
+      rem = deadline - monotonic_ms_now();
+      if (rem <= 0) break;
+      int dbus_ms = (rem > 1000LL) ? 1000 : (int)rem;
+      char bus_to[32];
+      snprintf(bus_to, sizeof(bus_to), "--timeout=%dms", dbus_ms);
+      char *dbus_argv[] = {"busctl", "--user", bus_to, "call",
+                           "org.freedesktop.Notifications",
+                           "/org/freedesktop/Notifications",
+                           "org.freedesktop.Notifications",
+                           "GetServerInformation", NULL};
+      if (run_bounded_silent(dbus_argv, dbus_ms) == 0) {
+        return 0;
+      }
     }
-    attempts--;
-    usleep(100000);
+
+    rem = deadline - monotonic_ms_now();
+    if (rem <= 0) break;
+    int sleep_ms = (rem > 100LL) ? 100 : (int)rem;
+    usleep((useconds_t)sleep_ms * 1000U);
   }
   return 1;
 }

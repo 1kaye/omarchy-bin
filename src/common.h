@@ -18,6 +18,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/time.h>
 #include <sys/un.h>
 #include <sys/wait.h>
 #include <time.h>
@@ -236,21 +237,39 @@ static inline int run_cmd_alloc(char *const argv[], int timeout_ms, bool force_c
     close(pfd[1]);
     fcntl(pfd[0], F_SETFL, O_NONBLOCK);
     buf = malloc(cap);
-    if (buf) buf[0] = '\0';
+    if (buf) {
+      buf[0] = '\0';
+    } else {
+      close(pfd[0]);
+      pfd[0] = -1;
+    }
   }
 
   long long deadline = (timeout_ms > 0) ? (monotonic_ms_now() + timeout_ms) : 0;
   bool timed_out = false, exited = false, pipe_eof = (pfd[0] < 0);
   int status = 0;
 
+  /* [OMARCHY-CUSTOM-KEEP: run-cmd-alloc-cap-close] Close pipe and mark pipe_eof
+   * when hitting the 2 MiB capture cap or realloc failure, preventing a 100% CPU
+   * poll(POLLIN) busy-spin until timeout_ms expires. */
   while (!exited || !pipe_eof) {
     if (!pipe_eof && buf) {
       while (true) {
         if (len + 2048 >= cap) {
-          if (cap >= 2 * 1024 * 1024) break;
+          if (cap >= 2 * 1024 * 1024) {
+            close(pfd[0]);
+            pfd[0] = -1;
+            pipe_eof = true;
+            break;
+          }
           size_t ncap = cap * 2;
           char *nb = realloc(buf, ncap);
-          if (!nb) break;
+          if (!nb) {
+            close(pfd[0]);
+            pfd[0] = -1;
+            pipe_eof = true;
+            break;
+          }
           buf = nb;
           cap = ncap;
         }
@@ -263,6 +282,11 @@ static inline int run_cmd_alloc(char *const argv[], int timeout_ms, bool force_c
           break;
         } else {
           if (errno == EINTR) continue;
+          if (errno != EAGAIN && errno != EWOULDBLOCK) {
+            close(pfd[0]);
+            pfd[0] = -1;
+            pipe_eof = true;
+          }
           break;
         }
       }
@@ -552,6 +576,9 @@ static inline bool find_hypr_socket(const char *override_rdir, const char *overr
   return found;
 }
 
+/* [OMARCHY-CUSTOM-KEEP: hypr-ipc-timeout] Bound Hyprland IPC connect/write/read
+ * with 2s SO_SNDTIMEO/SO_RCVTIMEO + monotonic deadline and full write_all loop
+ * so a wedged compositor never freezes daemons indefinitely. */
 static inline char *hypr_ipc_query(const char *override_rdir, const char *override_sig,
                                    const char *cmd) {
   char sock_path[320];
@@ -561,6 +588,10 @@ static inline char *hypr_ipc_query(const char *override_rdir, const char *overri
 
   int sock = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
   if (sock < 0) return NULL;
+
+  struct timeval tv = {.tv_sec = 2, .tv_usec = 0};
+  setsockopt(sock, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+  setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
   struct sockaddr_un addr;
   memset(&addr, 0, sizeof(addr));
@@ -572,10 +603,16 @@ static inline char *hypr_ipc_query(const char *override_rdir, const char *overri
     return NULL;
   }
 
-  size_t clen = strlen(cmd);
-  if (write(sock, cmd, clen) != (ssize_t)clen) {
-    close(sock);
-    return NULL;
+  long long deadline = monotonic_ms_now() + 2000LL;
+  size_t clen = strlen(cmd), sent = 0;
+  while (sent < clen) {
+    ssize_t w = write(sock, cmd + sent, clen - sent);
+    if (w <= 0) {
+      if (w < 0 && errno == EINTR && monotonic_ms_now() < deadline) continue;
+      close(sock);
+      return NULL;
+    }
+    sent += (size_t)w;
   }
 
   size_t cap = 16384, len = 0;
@@ -586,15 +623,21 @@ static inline char *hypr_ipc_query(const char *override_rdir, const char *overri
   }
   while (true) {
     if (len + 4096 >= cap) {
-      cap *= 2;
-      if (cap > 1024 * 1024) break;
-      char *nb = realloc(buf, cap);
+      if (cap >= 1024 * 1024) break;
+      size_t ncap = cap * 2;
+      char *nb = realloc(buf, ncap);
       if (!nb) break;
       buf = nb;
+      cap = ncap;
     }
     ssize_t n = read(sock, buf + len, cap - 1 - len);
     if (n <= 0) {
-      if (n < 0 && errno == EINTR) continue;
+      if (n < 0 && errno == EINTR && monotonic_ms_now() < deadline) continue;
+      if (n < 0) {
+        free(buf);
+        close(sock);
+        return NULL;
+      }
       break;
     }
     len += (size_t)n;

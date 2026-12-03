@@ -4,12 +4,12 @@
 #include <time.h>
 
 static volatile sig_atomic_t terminating = 0;
-static volatile pid_t shell_pid = -1;
+static volatile sig_atomic_t shell_pid = -1;
 
 static void on_stop(int sig) {
   (void)sig;
   terminating = 1;
-  pid_t p = shell_pid;
+  pid_t p = (pid_t)shell_pid;
   if (p > 0) kill(p, SIGTERM);
 }
 
@@ -21,12 +21,14 @@ static time_t mono_sec(void) {
 
 static bool compositor_alive(void) {
   for (int attempt = 0; attempt < 3; attempt++) {
+    if (terminating) return false;
     char *resp = hypr_ipc_query(NULL, NULL, "j/monitors");
     if (resp && resp[0] == '[') {
       free(resp);
       return true;
     }
     free(resp);
+    if (terminating) return false;
     if (attempt < 2) usleep(500000);
   }
   return false;
@@ -45,12 +47,35 @@ static int run_shell(const char *omarchy_path) {
   char shell_dir[640];
   snprintf(shell_dir, sizeof(shell_dir), "%.580s/shell", omarchy_path);
 
+  /* [OMARCHY-CUSTOM-KEEP: launch-shell-reap-and-signal-safety]
+   * 1) Block stop signals across terminating-check + fork() + shell_pid assignment
+   *    (and clearing shell_pid after waitpid) so SIGTERM/SIGINT/SIGHUP can never
+   *    miss a newly forked shell or signal a recycled PID.
+   * 2) Wait with waitpid(-1, ...) instead of waitpid(pid, ...) so the background
+   *    startup-cover quickshell child is reaped immediately on exit instead of
+   *    staying <defunct> for the entire session lifetime. */
+  sigset_t stop_mask, old_mask;
+  sigemptyset(&stop_mask);
+  sigaddset(&stop_mask, SIGHUP);
+  sigaddset(&stop_mask, SIGINT);
+  sigaddset(&stop_mask, SIGTERM);
+  sigprocmask(SIG_BLOCK, &stop_mask, &old_mask);
+
+  if (terminating) {
+    sigprocmask(SIG_SETMASK, &old_mask, NULL);
+    return 0;
+  }
+
   pid_t pid = fork();
-  if (pid < 0) return 1;
+  if (pid < 0) {
+    sigprocmask(SIG_SETMASK, &old_mask, NULL);
+    return 1;
+  }
   if (pid == 0) {
     signal(SIGHUP, SIG_DFL);
     signal(SIGINT, SIG_DFL);
     signal(SIGTERM, SIG_DFL);
+    sigprocmask(SIG_SETMASK, &old_mask, NULL);
     setenv("OMARCHY_STARTUP_BACKGROUND", bg_resolved, 1);
     const char *mc = getenv("MALLOC_CONF");
     if (!mc || !mc[0]) {
@@ -67,18 +92,25 @@ static int run_shell(const char *omarchy_path) {
     _exit(127);
   }
 
-  shell_pid = pid;
+  shell_pid = (sig_atomic_t)pid;
+  sigprocmask(SIG_SETMASK, &old_mask, NULL);
+
   int status = 0;
   while (true) {
-    pid_t r = waitpid(pid, &status, 0);
-    if (r == pid) break;
-    if (r < 0 && errno == EINTR) {
-      if (kill(pid, 0) < 0 && errno == ESRCH) break;
-      continue;
+    int st = 0;
+    pid_t r = waitpid(-1, &st, 0);
+    if (r == pid) {
+      status = st;
+      break;
     }
+    if (r > 0) continue; /* reaped startup-cover or other finished child */
+    if (r < 0 && errno == EINTR) continue;
     break;
   }
+
+  sigprocmask(SIG_BLOCK, &stop_mask, &old_mask);
   shell_pid = -1;
+  sigprocmask(SIG_SETMASK, &old_mask, NULL);
 
   if (WIFEXITED(status)) return WEXITSTATUS(status);
   if (WIFSIGNALED(status)) return 128 + WTERMSIG(status);

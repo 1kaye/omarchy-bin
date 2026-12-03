@@ -106,6 +106,32 @@ static void sha256_hex(const uint8_t *buf, size_t len, char out[65]) {
   out[64] = '\0';
 }
 
+/* [OMARCHY-CUSTOM-KEEP: clipboard-capture-atomic-gen-and-cleanup]
+ * Signal-safe cleanup of active clipboard.XXXXXX temp file on SIGTERM/SIGINT,
+ * atomic temp+rename updates for .gen under O_NOFOLLOW .lock, and leak/guard
+ * hardening in read_fd_bounded() / emit_image() / emit_text(). */
+static char g_active_tmp[PATH_MAX];
+static volatile sig_atomic_t g_active_tmp_valid = 0;
+
+static void on_term_sig(int sig) {
+  if (g_active_tmp_valid) unlink(g_active_tmp);
+  _exit(128 + sig);
+}
+
+static bool write_all_fd(int fd, const void *data, size_t len) {
+  const uint8_t *p = data;
+  while (len > 0) {
+    ssize_t w = write(fd, p, len);
+    if (w <= 0) {
+      if (w < 0 && errno == EINTR) continue;
+      return false;
+    }
+    p += w;
+    len -= (size_t)w;
+  }
+  return true;
+}
+
 /* Read all bytes from stdin (bounded by deadline_ms) or from a spawned cmd. */
 static bool read_fd_bounded(int fd, int timeout_ms, uint8_t **out_buf,
                             size_t *out_len) {
@@ -151,10 +177,14 @@ static bool read_fd_bounded(int fd, int timeout_ms, uint8_t **out_buf,
       ssize_t n = read(fd, buf + len, cap - 1 - len);
       if (n > 0) len += (size_t)n;
       else if (n == 0) {
+        if (len == 0) {
+          free(buf);
+          return false;
+        }
         buf[len] = '\0';
         *out_buf = buf;
         *out_len = len;
-        return len > 0;
+        return true;
       } else {
         if (errno == EINTR) continue;
         if (errno == EAGAIN || errno == EWOULDBLOCK) break;
@@ -201,21 +231,31 @@ static bool capture_source(const char *mime, bool from_stdin, uint8_t **out_buf,
   bool ok = read_fd_bounded(pfd[0], 2000, out_buf, out_len);
   close(pfd[0]);
   int st = 0;
+  pid_t wr = 0;
   long long kdeadline = monotonic_ms_now() + 200;
-  while (waitpid(pid, &st, WNOHANG) == 0) {
+  while (true) {
+    wr = waitpid(pid, &st, WNOHANG);
+    if (wr == pid) break;
+    if (wr < 0) {
+      if (errno == EINTR) continue;
+      ok = false;
+      break;
+    }
     if (monotonic_ms_now() >= kdeadline) {
       kill(pid, SIGTERM);
       usleep(50000);
-      if (waitpid(pid, &st, WNOHANG) == 0) {
+      wr = waitpid(pid, &st, WNOHANG);
+      if (wr == 0 || (wr < 0 && errno == EINTR)) {
         kill(pid, SIGKILL);
-        waitpid(pid, &st, 0);
+        while ((wr = waitpid(pid, &st, 0)) < 0 && errno == EINTR) {
+        }
       }
       ok = false;
       break;
     }
     usleep(5000);
   }
-  if (!WIFEXITED(st) || WEXITSTATUS(st) != 0) ok = false;
+  if (wr != pid || !WIFEXITED(st) || WEXITSTATUS(st) != 0) ok = false;
   if (!ok) {
     free(*out_buf);
     *out_buf = NULL;
@@ -274,36 +314,33 @@ static bool emit_image(const char *mime, bool from_stdin,
     free(raw);
     return false;
   }
-  size_t off = 0;
-  bool wok = true;
-  while (off < len) {
-    ssize_t w = write(tfd, raw + off, len - off);
-    if (w <= 0) {
-      if (w < 0 && errno == EINTR) continue;
-      wok = false;
-      break;
-    }
-    off += (size_t)w;
-  }
+  snprintf(g_active_tmp, sizeof(g_active_tmp), "%s", tmp_tmpl);
+  g_active_tmp_valid = 1;
+
+  bool wok = write_all_fd(tfd, raw, len);
   close(tfd);
   free(raw);
   if (!wok) {
+    g_active_tmp_valid = 0;
     unlink(tmp_tmpl);
     return false;
   }
 
-  int lfd = open(lock_path, O_CREAT | O_RDWR | O_CLOEXEC, 0600);
+  int lfd = open(lock_path, O_CREAT | O_RDWR | O_NOFOLLOW | O_CLOEXEC, 0600);
   if (lfd < 0 || flock(lfd, LOCK_EX) < 0) {
     if (lfd >= 0) close(lfd);
+    g_active_tmp_valid = 0;
     unlink(tmp_tmpl);
     return false;
   }
 
   if (rename(tmp_tmpl, dst_file) != 0) {
+    g_active_tmp_valid = 0;
     unlink(tmp_tmpl);
     close(lfd);
     return false;
   }
+  g_active_tmp_valid = 0;
 
   unsigned long long gen = 0;
   char gen_buf[64] = "";
@@ -314,11 +351,15 @@ static bool emit_image(const char *mime, bool from_stdin,
   gen++;
   char next_gen[64];
   int ngl = snprintf(next_gen, sizeof(next_gen), "%llu\n", gen);
-  int gfd = open(gen_path, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
+  char gen_tmp[PATH_MAX];
+  snprintf(gen_tmp, sizeof(gen_tmp), "%s/.gen.tmp.%ld", image_dir,
+           (long)getpid());
+  int gfd = open(gen_tmp, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW | O_CLOEXEC,
+                 0600);
   if (gfd >= 0) {
-    ssize_t gw = write(gfd, next_gen, (size_t)ngl);
-    (void)gw;
-    close(gfd);
+    bool gok = (ngl > 0) && write_all_fd(gfd, next_gen, (size_t)ngl);
+    if (close(gfd) != 0) gok = false;
+    if (!gok || rename(gen_tmp, gen_path) != 0) unlink(gen_tmp);
   }
 
   struct stat st;
@@ -338,7 +379,10 @@ static bool emit_image(const char *mime, bool from_stdin,
   int pfd[2];
   if (pipe(pfd) == 0) {
     dp = fork();
-    if (dp == 0) {
+    if (dp < 0) {
+      close(pfd[0]);
+      close(pfd[1]);
+    } else if (dp == 0) {
       if (loc && loc[0]) setenv("LC_TIME", loc, 1);
       int dn = open("/dev/null", O_RDWR);
       if (dn >= 0) {
@@ -352,24 +396,26 @@ static bool emit_image(const char *mime, bool from_stdin,
       char *dav[] = {"date", "+%A %H:%M", NULL};
       execvp(dav[0], dav);
       _exit(127);
-    }
-    close(pfd[1]);
-    size_t dlen = 0;
-    while (dlen + 1 < sizeof(captured_at)) {
-      ssize_t n = read(pfd[0], captured_at + dlen, sizeof(captured_at) - 1 - dlen);
-      if (n <= 0) {
-        if (n < 0 && errno == EINTR) continue;
-        break;
+    } else {
+      close(pfd[1]);
+      size_t dlen = 0;
+      while (dlen + 1 < sizeof(captured_at)) {
+        ssize_t n = read(pfd[0], captured_at + dlen, sizeof(captured_at) - 1 - dlen);
+        if (n <= 0) {
+          if (n < 0 && errno == EINTR) continue;
+          break;
+        }
+        dlen += (size_t)n;
       }
-      dlen += (size_t)n;
+      close(pfd[0]);
+      captured_at[dlen] = '\0';
+      while (dlen > 0 && (captured_at[dlen - 1] == '\n' ||
+                          captured_at[dlen - 1] == '\r')) {
+        captured_at[--dlen] = '\0';
+      }
+      while (waitpid(dp, NULL, 0) < 0 && errno == EINTR) {
+      }
     }
-    close(pfd[0]);
-    captured_at[dlen] = '\0';
-    while (dlen > 0 && (captured_at[dlen - 1] == '\n' ||
-                        captured_at[dlen - 1] == '\r')) {
-      captured_at[--dlen] = '\0';
-    }
-    waitpid(dp, NULL, 0);
   }
   free(loc);
 
@@ -545,7 +591,7 @@ done_decode:
     if (decoded) append_utf8_json_escaped(&out, decoded, dlen);
     else append_utf8_json_escaped(&out, (const char *)raw, len);
     jsb_append(&out, "}\n");
-    fwrite(out.buf, 1, out.len, stdout);
+    if (out.buf && out.len > 0) fwrite(out.buf, 1, out.len, stdout);
     free(out.buf);
   }
   free(decoded);
@@ -555,6 +601,12 @@ done_decode:
 
 int main(int argc, char **argv) {
   umask(077);
+  signal(SIGPIPE, SIG_IGN);
+  struct sigaction sa;
+  memset(&sa, 0, sizeof(sa));
+  sa.sa_handler = on_term_sig;
+  sigaction(SIGTERM, &sa, NULL);
+  sigaction(SIGINT, &sa, NULL);
 
   const char *arg1 = (argc >= 2) ? argv[1] : "";
   const char *source_kind = "";

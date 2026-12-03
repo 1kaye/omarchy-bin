@@ -27,6 +27,10 @@ typedef struct {
 
 struct JVal {
   JType type;
+  /* [OMARCHY-CUSTOM-KEEP: json-str-len-nul-safe]
+   * Exact decoded byte length for J_STR values so embedded NUL (\u0000) bytes
+   * survive JSON parsing, cloning, and serialization without strlen truncation. */
+  size_t str_len;
   union {
     bool b;
     struct {
@@ -75,10 +79,22 @@ static inline JVal *j_int(long long n) {
   return j_num_raw((double)n, buf);
 }
 
-static inline JVal *j_str(const char *s) {
+static inline JVal *j_str_n(const char *s, size_t len) {
   JVal *v = jval_new(J_STR);
-  if (v) v->u.s = strdup(s ? s : "");
+  if (!v) return NULL;
+  v->u.s = malloc(len + 1);
+  if (!v->u.s) {
+    free(v);
+    return NULL;
+  }
+  if (len > 0 && s) memcpy(v->u.s, s, len);
+  v->u.s[len] = '\0';
+  v->str_len = len;
   return v;
+}
+
+static inline JVal *j_str(const char *s) {
+  return j_str_n(s ? s : "", s ? strlen(s) : 0);
 }
 
 static inline JVal *j_arr(void) { return jval_new(J_ARR); }
@@ -120,7 +136,7 @@ static inline JVal *jval_clone(const JVal *v) {
   case J_NUM:
     return j_num_raw(v->u.num.d, v->u.num.raw);
   case J_STR:
-    return j_str(v->u.s);
+    return j_str_n(v->u.s, v->str_len);
   case J_ARR: {
     JVal *a = j_arr();
     if (!a) return NULL;
@@ -293,7 +309,8 @@ static inline size_t jutf8_encode(uint32_t cp, char *dst) {
   }
 }
 
-static inline char *jparse_raw_str(const char *p, const char **end_out) {
+static inline char *jparse_raw_str_len(const char *p, const char **end_out,
+                                       size_t *len_out) {
   if (*p != '"') return NULL;
   p++;
   size_t cap = 64, len = 0;
@@ -360,7 +377,12 @@ static inline char *jparse_raw_str(const char *p, const char **end_out) {
   }
   out[len] = '\0';
   if (end_out) *end_out = p + 1;
+  if (len_out) *len_out = len;
   return out;
+}
+
+static inline char *jparse_raw_str(const char *p, const char **end_out) {
+  return jparse_raw_str_len(p, end_out, NULL);
 }
 
 static inline JVal *jparse_val(const char *p, const char **end_out, int depth) {
@@ -379,7 +401,8 @@ static inline JVal *jparse_val(const char *p, const char **end_out, int depth) {
     return j_bool(false);
   }
   if (*p == '"') {
-    char *s = jparse_raw_str(p, end_out);
+    size_t slen = 0;
+    char *s = jparse_raw_str_len(p, end_out, &slen);
     if (!s) return NULL;
     JVal *v = jval_new(J_STR);
     if (!v) {
@@ -387,6 +410,7 @@ static inline JVal *jparse_val(const char *p, const char **end_out, int depth) {
       return NULL;
     }
     v->u.s = s;
+    v->str_len = slen;
     return v;
   }
   if (*p == '-' || (*p >= '0' && *p <= '9')) {
@@ -541,10 +565,12 @@ static inline bool jsb_append_c(JSB *sb, char c) {
   return jsb_append_n(sb, &c, 1);
 }
 
-static inline void jsb_write_str(JSB *sb, const char *s) {
+static inline void jsb_write_str_n(JSB *sb, const char *s, size_t len) {
   jsb_append_c(sb, '"');
-  for (const unsigned char *p = (const unsigned char *)(s ? s : ""); *p; p++) {
-    switch (*p) {
+  const unsigned char *p = (const unsigned char *)(s ? s : "");
+  for (size_t i = 0; i < len; i++) {
+    unsigned char ch = p[i];
+    switch (ch) {
     case '"': jsb_append(sb, "\\\""); break;
     case '\\': jsb_append(sb, "\\\\"); break;
     case '\b': jsb_append(sb, "\\b"); break;
@@ -553,17 +579,21 @@ static inline void jsb_write_str(JSB *sb, const char *s) {
     case '\r': jsb_append(sb, "\\r"); break;
     case '\t': jsb_append(sb, "\\t"); break;
     default:
-      if (*p < 0x20) {
+      if (ch < 0x20) {
         char esc[8];
-        snprintf(esc, sizeof(esc), "\\u%04x", *p);
+        snprintf(esc, sizeof(esc), "\\u%04x", ch);
         jsb_append(sb, esc);
       } else {
-        jsb_append_c(sb, (char)*p);
+        jsb_append_c(sb, (char)ch);
       }
       break;
     }
   }
   jsb_append_c(sb, '"');
+}
+
+static inline void jsb_write_str(JSB *sb, const char *s) {
+  jsb_write_str_n(sb, s ? s : "", s ? strlen(s) : 0);
 }
 
 static inline int jkv_cmp(const void *a, const void *b) {
@@ -599,7 +629,7 @@ static inline void jsb_dump_val(JSB *sb, const JVal *v, bool pretty,
     }
     break;
   case J_STR:
-    jsb_write_str(sb, v->u.s);
+    jsb_write_str_n(sb, v->u.s, v->str_len);
     break;
   case J_ARR:
     if (v->u.arr.count == 0) {
